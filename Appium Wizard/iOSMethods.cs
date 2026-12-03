@@ -915,6 +915,18 @@ namespace Appium_Wizard
             }
         }
 
+        public bool isImageMountSuccess(string output)
+        {
+            if (output.Contains("success mounting image") || output.Contains("\"level\":\"info\",\"msg\":\"ok\"") || output.Contains("successfully mounted") || output.Contains("already a developer image mounted"))
+            {
+                return true;
+            }
+            else
+            {
+                return false;
+            }
+        }
+
         public string MountImage(string udid)
         {
             if (isGo)
@@ -937,7 +949,7 @@ namespace Appium_Wizard
                         // Try mounting the personalized DDI directly
                         string output = ExecuteCommand("image mount --path=\"" + personalizedDdiPath + "\"", udid);
 
-                        if (output.Contains("\"level\":\"info\",\"msg\":\"ok\"") || output.Contains("successfully mounted"))
+                        if (isImageMountSuccess(output))
                         {
                             Logger.Info("Personalized DDI mounted successfully");
                             return output;
@@ -964,7 +976,7 @@ namespace Appium_Wizard
                 string autoOutput = ExecuteCommand("image auto", udid);
 
                 // Check if it succeeded
-                if (autoOutput.Contains("success mounting image") || autoOutput.Contains("\"level\":\"info\",\"msg\":\"ok\"") || autoOutput.Contains("successfully mounted"))
+                if (isImageMountSuccess(autoOutput))
                 {
                     Logger.Info("Standard DDI mounted successfully");
                     return autoOutput;

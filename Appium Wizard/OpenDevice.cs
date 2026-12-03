@@ -376,80 +376,87 @@ namespace Appium_Wizard
                                     }
                                 }
                                 if (StopIfCancelled()) return;
-                                commonProgress.UpdateStepLabel(title, "Mounting developer disk image. Please wait, this may take some time...", 60);
-                                var output = iOSMethods.GetInstance().MountImage(udid);
-                                if (StopIfCancelled()) return;
-
-                                // Handle personalized DDI download for iOS 17+/26+
-                                if (output.Contains("Downloading personalized DDI"))
-                                {
-                                    commonProgress.UpdateStepLabel(title, "Downloading personalized developer disk image for iOS 17+/26+. This may take a few minutes...", 65);
-                                }
-
-                                if (output.Contains("MountImage: failed to get signature from Apple"))
-                                {
-                                    commonProgress.Close();
-                                    isScreenServerStarted = false;
-                                    ShowMessage("Mounting image failed. Please check your internet connection and try again.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                                    return;
-                                }
-
-                                // Check for identity mismatch error (fallback if personalized DDI also failed)
-                                if ((output.Contains("could not find identity") || output.Contains("findIdentity: failed")) && output.Contains("Failed to download personalized DDI"))
-                                {
-                                    commonProgress.Close();
-                                    isScreenServerStarted = false;
-                                    ShowMessage("Failed to mount developer disk image. The personalized DDI download failed.\nPlease check your internet connection and try again.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                                    return;
-                                }
-
+                                commonProgress.UpdateStepLabel(title, "Checking if developer disk image mounted...", 55);
                                 if (!iOSMethods.GetInstance().isImageMounted(udid))
                                 {
-                                    Logger.Info("Image not mounted after first attempt, trying again...");
-                                    commonProgress.UpdateStepLabel(title, "Developer disk image not mounted. Retrying mount...", 62);
-                                    var retryOutput = iOSMethods.GetInstance().MountImage(udid);
-                                    Logger.Info("Retry mount output: " + retryOutput);
-
-                                    // Wait a bit for mount to complete
-                                    Thread.Sleep(2000);
+                                    commonProgress.UpdateStepLabel(title, "Mounting developer disk image. Please wait, this may take some time...", 60);
+                                    var output = iOSMethods.GetInstance().MountImage(udid);
                                     if (StopIfCancelled()) return;
 
-                                    // Check again if mounted
+                                    if (!iOSMethods.GetInstance().isImageMountSuccess(output))
+                                    {
+                                        // Handle personalized DDI download for iOS 17+/26+
+                                        if (output.Contains("Downloading personalized DDI"))
+                                        {
+                                            commonProgress.UpdateStepLabel(title, "Downloading personalized developer disk image for iOS 17+/26+. This may take a few minutes...", 65);
+                                        }
+
+                                        if (output.Contains("MountImage: failed to get signature from Apple"))
+                                        {
+                                            commonProgress.Close();
+                                            isScreenServerStarted = false;
+                                            ShowMessage("Mounting image failed. Please check your internet connection and try again.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                                            return;
+                                        }
+
+                                        // Check for identity mismatch error (fallback if personalized DDI also failed)
+                                        if ((output.Contains("could not find identity") || output.Contains("findIdentity: failed")) && output.Contains("Failed to download personalized DDI"))
+                                        {
+                                            commonProgress.Close();
+                                            isScreenServerStarted = false;
+                                            ShowMessage("Failed to mount developer disk image. The personalized DDI download failed.\nPlease check your internet connection and try again.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                                            return;
+                                        }
+                                    }
                                     if (!iOSMethods.GetInstance().isImageMounted(udid))
                                     {
-                                        commonProgress.Close();
-                                        isScreenServerStarted = false;
-                                        Logger.Error("Failed to mount developer disk image after retry. Output: " + retryOutput);
-                                        ShowMessage("Failed to mount developer disk image.\n\nPossible causes:\n1. Device was restarted (DDI gets unmounted on restart)\n2. Internet connection issue (for iOS 17+/26+ personalized DDI)\n3. DDI files corrupted\n\nSolution:\n- Ensure device is unlocked\n- Check internet connection\n- Try again\n\nIf issue persists, delete the folder:\n" + FilesPath.devImagesPath + "iOS_DDI\nand try again to re-download the DDI.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                                        return;
+                                        Logger.Info("Image not mounted after first attempt, trying again...");
+                                        commonProgress.UpdateStepLabel(title, "Developer disk image not mounted. Retrying mount...", 62);
+                                        var retryOutput = iOSMethods.GetInstance().MountImage(udid);
+                                        Logger.Info("Retry mount output: " + retryOutput);
+
+                                        // Wait a bit for mount to complete
+                                        Thread.Sleep(2000);
+                                        if (StopIfCancelled()) return;
+
+                                        // Check again if mounted
+                                        if (!iOSMethods.GetInstance().isImageMounted(udid))
+                                        {
+                                            commonProgress.Close();
+                                            isScreenServerStarted = false;
+                                            Logger.Error("Failed to mount developer disk image after retry. Output: " + retryOutput);
+                                            ShowMessage("Failed to mount developer disk image.\n\nPossible causes:\n1. Device was restarted (DDI gets unmounted on restart)\n2. Internet connection issue (for iOS 17+/26+ personalized DDI)\n3. DDI files corrupted\n\nSolution:\n- Ensure device is unlocked\n- Check internet connection\n- Try again\n\nIf issue persists, delete the folder:\n" + FilesPath.devImagesPath + "iOS_DDI\nand try again to re-download the DDI.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                                            return;
+                                        }
+                                        Logger.Info("Image mounted successfully after retry");
                                     }
-                                    Logger.Info("Image mounted successfully after retry");
-                                }
-                                if (deviceVersion >= version17Plus)
-                                {
-                                    if (output.Contains("tunnel not created"))
+                                    if (deviceVersion >= version17Plus)
+                                    {
+                                        if (output.Contains("tunnel not created"))
+                                        {
+                                            commonProgress.Close();
+                                            isScreenServerStarted = false;
+                                            ShowMessage("Tunnel creation failed, Unable to continue. Please try again.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                                            return;
+                                        }
+                                    }
+                                    if (output.Contains("Password Protected"))
                                     {
                                         commonProgress.Close();
                                         isScreenServerStarted = false;
-                                        ShowMessage("Tunnel creation failed, Unable to continue. Please try again.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                                        ShowMessage("Please Unlock your " + deviceName + " and try again.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                                         return;
                                     }
+                                    if (output.Contains("Developer Mode is disabled") | output.Contains("Could not start service:com.apple.testmanagerd.lockdown.secure"))
+                                    {
+                                        commonProgress.Close();
+                                        isScreenServerStarted = false;
+                                        ShowMessage("Please enable Developer Mode in your " + deviceName + " and try again.\nGo to Settings->Privacy & Security->Developer Mode->Turn ON.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                                        return;
+                                    }
+                                    if (StopIfCancelled()) return;
                                 }
-                                if (output.Contains("Password Protected"))
-                                {
-                                    commonProgress.Close();
-                                    isScreenServerStarted = false;
-                                    ShowMessage("Please Unlock your " + deviceName + " and try again.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                                    return;
-                                }
-                                if (output.Contains("Developer Mode is disabled") | output.Contains("Could not start service:com.apple.testmanagerd.lockdown.secure"))
-                                {
-                                    commonProgress.Close();
-                                    isScreenServerStarted = false;
-                                    ShowMessage("Please enable Developer Mode in your " + deviceName + " and try again.\nGo to Settings->Privacy & Security->Developer Mode->Turn ON.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                                    return;
-                                }
-                                if (StopIfCancelled()) return;
+
                                 commonProgress.UpdateStepLabel(title, "Starting WebDriverAgent, Please enter passcode if it asks...", 70);
 
                                 // Use runwda command directly (more stable than launch command)

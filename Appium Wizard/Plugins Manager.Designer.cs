@@ -118,7 +118,7 @@
             textBox1.BorderStyle = BorderStyle.FixedSingle;
             textBox1.Location = new Point(17, 227);
             textBox1.Name = "textBox1";
-            textBox1.PlaceholderText = "<installation key>";
+            textBox1.PlaceholderText = "e.g. images or --source=npm appium-plugin-playback";
             textBox1.Size = new Size(341, 23);
             textBox1.TabIndex = 5;
             textBox1.TextChanged += textBox1_TextChanged;

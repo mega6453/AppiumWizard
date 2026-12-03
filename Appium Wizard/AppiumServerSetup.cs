@@ -64,7 +64,21 @@ namespace Appium_Wizard
             var pluginList = Common.GetListOfInstalledPlugins();
             if (pluginList.TryGetValue("inspector", out string value) && !value.Equals("NotInstalled"))
             {
-                if (!command.Contains("--use-plugins=inspector"))
+                // Respect user-specified plugins from Server Settings args: merge inspector into the
+                // existing --use-plugins list instead of adding a second flag that would override it.
+                var usePluginsMatch = Regex.Match(command, @"--use-plugins(?:=|\s+)(?<list>[^\s-][^\s]*)");
+                if (usePluginsMatch.Success)
+                {
+                    var listGroup = usePluginsMatch.Groups["list"];
+                    var userPlugins = listGroup.Value.Trim('"').Split(',', StringSplitOptions.RemoveEmptyEntries);
+                    bool hasInspector = userPlugins.Any(p => p.Equals("inspector", StringComparison.OrdinalIgnoreCase));
+                    bool usesAll = userPlugins.Any(p => p.Equals("all", StringComparison.OrdinalIgnoreCase));
+                    if (!hasInspector && !usesAll)
+                    {
+                        command = command.Insert(listGroup.Index + listGroup.Length, ",inspector");
+                    }
+                }
+                else
                 {
                     command = command + " --use-plugins=inspector";
                 }

@@ -145,7 +145,7 @@ namespace Appium_Wizard
                     RedirectStandardOutput = true,
                     RedirectStandardError = true
                 };
-                startInfo.EnvironmentVariables["ANDROID_HOME"] = FilesPath.executablesFolderPath;
+                startInfo.EnvironmentVariables["ANDROID_HOME"] = FilesPath.androidExecutablesFolderPath;
                 Process appiumServerProcess = new Process();
                 appiumServerProcess.StartInfo = startInfo;
                 appiumServerProcess.OutputDataReceived += (sender, e) => AppiumServer_OutputDataReceived(sender, e, serverNumber, webDriverAgentProxyPort);

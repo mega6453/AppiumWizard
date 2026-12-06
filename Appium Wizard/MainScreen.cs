@@ -528,10 +528,7 @@ namespace Appium_Wizard
                             SetiOSTool(false); // use py
                         }
                     }
-                    if (selectedDeviceStatus.Equals("Online"))
-                    {
-                        ShowCapability();
-                    }
+                    ShowCapability();
                     mandatorymsglabel.Visible = true;
                     if (selectedDeviceConnection.Equals("Wi-Fi"))
                     {
@@ -543,8 +540,6 @@ namespace Appium_Wizard
                     }
                     if (selectedDeviceStatus.Equals("Offline"))
                     {
-                        panel1.Visible = false;
-                        capabilityLabel.Visible = false;
                         Open.Enabled = false;
                         OpenDropDownButton.Enabled = false;
                         contextMenuStrip4.Items[0].Enabled = false;

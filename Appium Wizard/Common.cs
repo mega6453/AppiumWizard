@@ -1078,7 +1078,7 @@ namespace Appium_Wizard
 
         public static string RegisterWSLDistro()
         {
-            string distroPath = Path.GetDirectoryName(AppDomain.CurrentDomain.BaseDirectory) + "\\Resources\\iOS\\AppiumWizardDistro.vhdx";
+            string distroPath = Path.GetDirectoryName(AppDomain.CurrentDomain.BaseDirectory) + "\\Resources\\Executables\\iOS\\AppiumWizardDistro.vhdx";
 
             string output = string.Empty;
             using (var proc = new Process

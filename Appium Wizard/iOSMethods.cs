@@ -493,7 +493,7 @@ namespace Appium_Wizard
 
         public bool InstallWDA(string udid)
         {
-            string WDAPath = Path.GetDirectoryName(AppDomain.CurrentDomain.BaseDirectory) + "\\Resources\\iOS\\wda.ipa";
+            string WDAPath = Path.GetDirectoryName(AppDomain.CurrentDomain.BaseDirectory) + "\\Resources\\Executables\\iOS\\wda.ipa";
             string signedIPA = SignIPA(udid, WDAPath);
             if (signedIPA.Equals("notsigned") | signedIPA.Equals("Sign_IPA_Failed"))
             {
@@ -654,7 +654,7 @@ namespace Appium_Wizard
 
                 zsignCommand += $" -z 9 -o \"{outputPath}\" \"{IPAFilePath}\"";
                 string[] commands = {
-                                $"set PATH=\"{iOSFilesPath}\";%PATH%",
+                                $"set PATH=\"{FilesPath.iOSExecutablesFolderPath}\";%PATH%",
                                 $"cd \"{profilePath}\"",
                                 zsignCommand,
                                 "exit"

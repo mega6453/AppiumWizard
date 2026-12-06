@@ -1463,7 +1463,7 @@ namespace Appium_Wizard
             {
                 try
                 {
-                    Process.Start("explorer.exe", FilesPath.executablesFolderPath);
+                    Process.Start("explorer.exe", FilesPath.iOSExecutablesFolderPath);
                     Process.Start(new ProcessStartInfo
                     {
                         FileName = url,

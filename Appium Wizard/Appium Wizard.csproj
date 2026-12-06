@@ -78,124 +78,121 @@
     <None Update="Resources\appiumwizardlogo.ico">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="Resources\Executables\aapt.exe">
+    <None Update="Resources\Executables\Android\aapt.exe">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="Resources\Executables\aapt2.exe">
+    <None Update="Resources\Executables\Android\aapt2.exe">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="Resources\Executables\adb.exe">
+    <None Update="Resources\Executables\Android\adb.exe">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="Resources\Executables\AdbWinApi.dll">
+    <None Update="Resources\Executables\Android\AdbWinApi.dll">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="Resources\Executables\AdbWinUsbApi.dll">
+    <None Update="Resources\Executables\Android\AdbWinUsbApi.dll">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="Resources\Executables\apksigner.jar">
+    <None Update="Resources\Executables\Android\apksigner.jar">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="Resources\Executables\FFMpeg\avcodec-61.dll">
+    <None Update="Resources\Executables\Common\FFMpeg\avcodec-61.dll">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="Resources\Executables\FFMpeg\avdevice-61.dll">
+    <None Update="Resources\Executables\Common\FFMpeg\avdevice-61.dll">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="Resources\Executables\FFMpeg\avfilter-10.dll">
+    <None Update="Resources\Executables\Common\FFMpeg\avfilter-10.dll">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="Resources\Executables\FFMpeg\avformat-61.dll">
+    <None Update="Resources\Executables\Common\FFMpeg\avformat-61.dll">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="Resources\Executables\FFMpeg\avutil-59.dll">
+    <None Update="Resources\Executables\Common\FFMpeg\avutil-59.dll">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="Resources\Executables\FFMpeg\ffmpeg.exe">
+    <None Update="Resources\Executables\Common\FFMpeg\ffmpeg.exe">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="Resources\Executables\FFMpeg\swresample-5.dll">
+    <None Update="Resources\Executables\Common\FFMpeg\swresample-5.dll">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="Resources\Executables\FFMpeg\swscale-8.dll">
+    <None Update="Resources\Executables\Common\FFMpeg\swscale-8.dll">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="Resources\Executables\iOSServer.exe">
+    <None Update="Resources\iOS\iOSServer.exe">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="Resources\Executables\iproxy.exe">
+    <None Update="Resources\Executables\iOS\iproxy.exe">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="Resources\Executables\libimobiledevice-glue-1.0.dll">
+    <None Update="Resources\Executables\iOS\libimobiledevice-glue-1.0.dll">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="Resources\Executables\libplist-2.0.dll">
+    <None Update="Resources\Executables\iOS\libplist-2.0.dll">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="Resources\Executables\libplist.dll">
+    <None Update="Resources\Executables\iOS\libplist.dll">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="Resources\Executables\libusbmuxd-2.0.dll">
+    <None Update="Resources\Executables\iOS\libusbmuxd-2.0.dll">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="Resources\Executables\libusbmuxd.dll">
+    <None Update="Resources\Executables\iOS\libusbmuxd.dll">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="Resources\Executables\openssl.exe">
+    <None Update="Resources\Executables\iOS\plist.dll">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="Resources\Executables\plist.dll">
+    <None Update="Resources\Executables\iOS\plistutil.exe">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="Resources\Executables\plistutil.exe">
+    <None Update="Resources\Executables\Android\scrcpy\adb.exe">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="Resources\Executables\scrcpy\adb.exe">
+    <None Update="Resources\Executables\Android\scrcpy\AdbWinApi.dll">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="Resources\Executables\scrcpy\AdbWinApi.dll">
+    <None Update="Resources\Executables\Android\scrcpy\AdbWinUsbApi.dll">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="Resources\Executables\scrcpy\AdbWinUsbApi.dll">
+    <None Update="Resources\Executables\Android\scrcpy\avcodec-61.dll">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="Resources\Executables\scrcpy\avcodec-61.dll">
+    <None Update="Resources\Executables\Android\scrcpy\avformat-61.dll">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="Resources\Executables\scrcpy\avformat-61.dll">
+    <None Update="Resources\Executables\Android\scrcpy\avutil-59.dll">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="Resources\Executables\scrcpy\avutil-59.dll">
+    <None Update="Resources\Executables\Android\scrcpy\icon.png">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="Resources\Executables\scrcpy\icon.png">
+    <None Update="Resources\Executables\Android\scrcpy\libusb-1.0.dll">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="Resources\Executables\scrcpy\libusb-1.0.dll">
+    <None Update="Resources\Executables\Android\scrcpy\open_a_terminal_here.bat">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="Resources\Executables\scrcpy\open_a_terminal_here.bat">
+    <None Update="Resources\Executables\Android\scrcpy\scrcpy-console.bat">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="Resources\Executables\scrcpy\scrcpy-console.bat">
+    <None Update="Resources\Executables\Android\scrcpy\scrcpy-noconsole.vbs">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="Resources\Executables\scrcpy\scrcpy-noconsole.vbs">
+    <None Update="Resources\Executables\Android\scrcpy\scrcpy-server">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="Resources\Executables\scrcpy\scrcpy-server">
+    <None Update="Resources\Executables\Android\scrcpy\scrcpy.exe">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="Resources\Executables\scrcpy\scrcpy.exe">
+    <None Update="Resources\Executables\Android\scrcpy\SDL2.dll">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="Resources\Executables\scrcpy\SDL2.dll">
+    <None Update="Resources\Executables\Android\scrcpy\swresample-5.dll">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="Resources\Executables\scrcpy\swresample-5.dll">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-    <None Update="Resources\Executables\zipalign.exe">
+    <None Update="Resources\Executables\Android\zipalign.exe">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Update="Resources\iOS\Apple_mobile_device_types.txt">
@@ -237,7 +234,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Resources\Executables\scrcpy\" />
+    <Folder Include="Resources\Executables\Android\scrcpy\" />
   </ItemGroup>
 
 </Project>

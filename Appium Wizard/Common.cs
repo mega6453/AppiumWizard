@@ -19,7 +19,7 @@ namespace Appium_Wizard
 {
     public class Common
     {
-        private static string executablesFolderPath = FilesPath.executablesFolderPath;
+        private static string executablesFolderPath = FilesPath.androidExecutablesFolderPath;
         private static string serverFolderPath = FilesPath.serverInstalledPath;
         private static string nodeFilePath = FilesPath.nodeZipPath;
         private static readonly Logger Logger = LogManager.GetCurrentClassLogger();

@@ -844,7 +844,7 @@ namespace Appium_Wizard
                 processStartInfo.FileName = "cmd.exe";
                 processStartInfo.Arguments = "/C adb.exe " + arguments;
                 processStartInfo.RedirectStandardOutput = true;
-                processStartInfo.WorkingDirectory = FilesPath.executablesFolderPath;
+                processStartInfo.WorkingDirectory = FilesPath.androidExecutablesFolderPath;
                 processStartInfo.RedirectStandardError = true;
                 processStartInfo.UseShellExecute = false;
                 processStartInfo.CreateNoWindow = true;

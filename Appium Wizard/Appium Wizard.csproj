@@ -120,7 +120,7 @@
     <None Update="Resources\Executables\Common\FFMpeg\swscale-8.dll">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="Resources\iOS\iOSServer.exe">
+    <None Update="Resources\Executables\iOS\iOSServer.exe">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Update="Resources\Executables\iOS\iproxy.exe">
@@ -195,34 +195,34 @@
     <None Update="Resources\Executables\Android\zipalign.exe">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="Resources\iOS\Apple_mobile_device_types.txt">
+    <None Update="Resources\Executables\iOS\Apple_mobile_device_types.txt">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="Resources\iOS\cygbz2-1.dll">
+    <None Update="Resources\Executables\iOS\cygbz2-1.dll">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="Resources\iOS\cygiconv-2.dll">
+    <None Update="Resources\Executables\iOS\cygiconv-2.dll">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="Resources\iOS\cygwin1.dll">
+    <None Update="Resources\Executables\iOS\cygwin1.dll">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="Resources\iOS\ddi-downloader.exe">
+    <None Update="Resources\Executables\iOS\ddi-downloader.exe">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="Resources\iOS\openssl.exe">
+    <None Update="Resources\Executables\iOS\openssl.exe">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="Resources\iOS\unzip.exe">
+    <None Update="Resources\Executables\iOS\unzip.exe">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="Resources\iOS\wda.ipa">
+    <None Update="Resources\Executables\iOS\wda.ipa">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="Resources\iOS\zip.exe">
+    <None Update="Resources\Executables\iOS\zip.exe">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="Resources\iOS\zsign.exe">
+    <None Update="Resources\Executables\iOS\zsign.exe">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Update="Resources\Server\Backup\7za.exe">

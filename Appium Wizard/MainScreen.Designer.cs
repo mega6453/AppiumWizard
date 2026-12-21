@@ -133,6 +133,7 @@ namespace Appium_Wizard
             label1 = new Label();
             tableLayoutPanel1 = new TableLayoutPanel();
             capabilityLabel = new Label();
+            openInInspectorButton = new Button();
             mandatorymsglabel = new Label();
             timer1 = new System.Windows.Forms.Timer(components);
             openLogsButton = new Button();
@@ -1035,6 +1036,18 @@ namespace Appium_Wizard
             tableLayoutPanel1.TabIndex = 16;
             tableLayoutPanel1.Visible = false;
             // 
+            // openInInspectorButton
+            // 
+            openInInspectorButton.Location = new Point(290, 247);
+            openInInspectorButton.Margin = new Padding(2);
+            openInInspectorButton.Name = "openInInspectorButton";
+            openInInspectorButton.Size = new Size(140, 22);
+            openInInspectorButton.TabIndex = 21;
+            openInInspectorButton.Text = "Open in Inspector";
+            openInInspectorButton.UseVisualStyleBackColor = true;
+            openInInspectorButton.Visible = false;
+            openInInspectorButton.Click += openInInspectorButton_Click;
+            // 
             // capabilityLabel
             // 
             capabilityLabel.AutoSize = true;
@@ -1122,6 +1135,7 @@ namespace Appium_Wizard
             Controls.Add(openLogsButton);
             Controls.Add(mandatorymsglabel);
             Controls.Add(capabilityLabel);
+            Controls.Add(openInInspectorButton);
             Controls.Add(tableLayoutPanel1);
             Controls.Add(label1);
             Controls.Add(panel1);
@@ -1223,6 +1237,7 @@ namespace Appium_Wizard
         private TableLayoutPanel tableLayoutPanel1;
         private ToolStripMenuItem updaterToolStripMenuItem;
         private Label capabilityLabel;
+        private Button openInInspectorButton;
         private Button capabilityCopyButton;
         private Label mandatorymsglabel;
         private Label label5;

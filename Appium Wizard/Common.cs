@@ -1707,6 +1707,66 @@ namespace Appium_Wizard
             }
         }
 
+        /// <summary>
+        /// Opens a console window streaming the device logs (adb logcat for Android, go-ios syslog for iOS),
+        /// saves them to a file under the logs folder, and once the window is closed asks the user
+        /// whether to open the folder with the log file highlighted.
+        /// </summary>
+        public static async Task ViewDeviceLogs(string udid, string deviceName, string os)
+        {
+            try
+            {
+                bool isIOS = os.Equals("iOS", StringComparison.OrdinalIgnoreCase);
+                string toolDir = Path.GetDirectoryName(isIOS ? FilesPath.iOSServerFilePath : FilesPath.adbFilePath);
+                string command = isIOS ? $".\\iOSServer.exe syslog --udid={udid}" : $".\\adb.exe -s {udid} logcat";
+
+                string logsFolder = Path.Combine(FilesPath.logsFilesPath, "DeviceLogs");
+                Directory.CreateDirectory(logsFolder);
+                string safeName = Regex.Replace(deviceName ?? "device", @"[^A-Za-z0-9_\-]", "_");
+                string logFile = Path.Combine(logsFolder, $"{(isIOS ? "ios" : "android")}_{safeName}_{DateTime.Now:yyyyMMdd_HHmmss}.log");
+
+                string title = $"{(isIOS ? "iOS" : "Android")} Logs - {deviceName}".Replace("'", "");
+                string script =
+                    "[Console]::OutputEncoding=[Text.Encoding]::UTF8;" +
+                    $"$Host.UI.RawUI.WindowTitle='{title}';" +
+                    "mode con cols=250 lines=9999;" +
+                    $"Set-Location -LiteralPath '{toolDir.Replace("'", "''")}';" +
+                    $"$w=New-Object IO.StreamWriter('{logFile.Replace("'", "''")}',$false,(New-Object Text.UTF8Encoding($false)));" +
+                    "$w.AutoFlush=$true;" +
+                    $"Write-Host 'Saving logs to {logFile.Replace("'", "''")}' -ForegroundColor Cyan;" +
+                    $"try {{ & {command} | ForEach-Object {{ $_; $w.WriteLine($_) }} }} finally {{ $w.Dispose() }}";
+                string encoded = Convert.ToBase64String(Encoding.Unicode.GetBytes(script));
+
+                using (Process process = new Process())
+                {
+                    process.StartInfo = new ProcessStartInfo
+                    {
+                        FileName = "powershell.exe",
+                        Arguments = $"-NoProfile -ExecutionPolicy Bypass -EncodedCommand {encoded}",
+                        UseShellExecute = false,
+                        CreateNoWindow = false,
+                        WorkingDirectory = toolDir
+                    };
+                    process.Start();
+                    await Task.Run(() => process.WaitForExit());
+                }
+
+                if (File.Exists(logFile) && new FileInfo(logFile).Length > 0)
+                {
+                    var result = MessageBox.Show($"Device logs saved to:\n{logFile}\n\nDo you want to open the folder?", "Device Logs", MessageBoxButtons.YesNo, MessageBoxIcon.Information);
+                    if (result == DialogResult.Yes)
+                    {
+                        Process.Start("explorer.exe", $"/select,\"{logFile}\"");
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.Error(ex, "ViewDeviceLogs - exception");
+                MessageBox.Show("Unable to view device logs.\n" + ex.Message, "Device Logs", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
         public static void DeleteLogFiles()
         {
             try

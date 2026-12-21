@@ -548,6 +548,7 @@ namespace Appium_Wizard
                         contextMenuStrip4.Items[3].Enabled = false;
                         contextMenuStrip4.Items[4].Enabled = false;
                         contextMenuStrip4.Items[5].Enabled = false;
+                        contextMenuStrip4.Items[6].Enabled = false;
                         mandatorymsglabel.Visible = false;
                     }
                     else
@@ -1675,6 +1676,12 @@ namespace Appium_Wizard
             {
                 GoogleAnalytics.SendExceptionEvent("Reboot_Cancelled_FirstPopup");
             }
+        }
+
+        private async void viewDeviceLogsToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            GoogleAnalytics.SendEvent("viewDeviceLogsToolStripMenuItem_Click");
+            await Common.ViewDeviceLogs(selectedUDID, selectedDeviceName, selectedOS);
         }
 
         private async void installAppToolStripMenuItem_Click(object sender, EventArgs e)

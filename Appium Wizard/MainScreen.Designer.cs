@@ -94,6 +94,7 @@ namespace Appium_Wizard
             otherDocsToolStripMenuItem = new ToolStripMenuItem();
             iOSNativeAppsBundleToolStripMenuItem = new ToolStripMenuItem();
             downloadITunesToolStripMenuItem = new ToolStripMenuItem();
+            downloadPlatformToolsToolStripMenuItem = new ToolStripMenuItem();
             troubleshootToolStripMenuItem = new ToolStripMenuItem();
             reportAnIssueToolStripMenuItem = new ToolStripMenuItem();
             openLogsFolderToolstripMenuItem = new ToolStripMenuItem();
@@ -140,7 +141,6 @@ namespace Appium_Wizard
             OpenDropDownButton = new Button();
             openContextMenuStrip = new ContextMenuStrip(components);
             reInitializeDeviceToolStripMenuItem = new ToolStripMenuItem();
-            downloadPlatformToolsToolStripMenuItem = new ToolStripMenuItem();
             contextMenuStrip1.SuspendLayout();
             menuStrip1.SuspendLayout();
             tabControl1.SuspendLayout();
@@ -536,7 +536,7 @@ namespace Appium_Wizard
             appiumDocsToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { capabilitiesToolStripMenuItem, settingsAPIToolStripMenuItem, pluginsToolStripMenuItem, xCUITestToolStripMenuItem, uIAutomatorToolStripMenuItem, serverSecurityToolStripMenuItem, cLIArgumentsToolStripMenuItem });
             appiumDocsToolStripMenuItem.Image = Properties.Resources.doc;
             appiumDocsToolStripMenuItem.Name = "appiumDocsToolStripMenuItem";
-            appiumDocsToolStripMenuItem.Size = new Size(255, 30);
+            appiumDocsToolStripMenuItem.Size = new Size(247, 22);
             appiumDocsToolStripMenuItem.Text = "Appium Docs";
             // 
             // capabilitiesToolStripMenuItem
@@ -648,14 +648,14 @@ namespace Appium_Wizard
             otherDocsToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { iOSNativeAppsBundleToolStripMenuItem, downloadITunesToolStripMenuItem, downloadPlatformToolsToolStripMenuItem });
             otherDocsToolStripMenuItem.Image = Properties.Resources.link;
             otherDocsToolStripMenuItem.Name = "otherDocsToolStripMenuItem";
-            otherDocsToolStripMenuItem.Size = new Size(255, 30);
+            otherDocsToolStripMenuItem.Size = new Size(247, 22);
             otherDocsToolStripMenuItem.Text = "Helpful Links";
             // 
             // iOSNativeAppsBundleToolStripMenuItem
             // 
             iOSNativeAppsBundleToolStripMenuItem.Image = Properties.Resources.link;
             iOSNativeAppsBundleToolStripMenuItem.Name = "iOSNativeAppsBundleToolStripMenuItem";
-            iOSNativeAppsBundleToolStripMenuItem.Size = new Size(226, 30);
+            iOSNativeAppsBundleToolStripMenuItem.Size = new Size(218, 22);
             iOSNativeAppsBundleToolStripMenuItem.Text = "iOS Native Apps Bundle IDs";
             iOSNativeAppsBundleToolStripMenuItem.Click += iOSNativeAppsBundleToolStripMenuItem_Click;
             // 
@@ -663,15 +663,23 @@ namespace Appium_Wizard
             // 
             downloadITunesToolStripMenuItem.Image = Properties.Resources.link;
             downloadITunesToolStripMenuItem.Name = "downloadITunesToolStripMenuItem";
-            downloadITunesToolStripMenuItem.Size = new Size(226, 30);
+            downloadITunesToolStripMenuItem.Size = new Size(218, 22);
             downloadITunesToolStripMenuItem.Text = "Download iTunes";
             downloadITunesToolStripMenuItem.Click += downloadITunesToolStripMenuItem_Click;
+            // 
+            // downloadPlatformToolsToolStripMenuItem
+            // 
+            downloadPlatformToolsToolStripMenuItem.Image = Properties.Resources.link;
+            downloadPlatformToolsToolStripMenuItem.Name = "downloadPlatformToolsToolStripMenuItem";
+            downloadPlatformToolsToolStripMenuItem.Size = new Size(218, 22);
+            downloadPlatformToolsToolStripMenuItem.Text = "Download Platform Tools";
+            downloadPlatformToolsToolStripMenuItem.Click += downloadPlatformToolsToolStripMenuItem_Click;
             // 
             // troubleshootToolStripMenuItem
             // 
             troubleshootToolStripMenuItem.Image = Properties.Resources.guide;
             troubleshootToolStripMenuItem.Name = "troubleshootToolStripMenuItem";
-            troubleshootToolStripMenuItem.Size = new Size(255, 30);
+            troubleshootToolStripMenuItem.Size = new Size(247, 22);
             troubleshootToolStripMenuItem.Text = "Troubleshooting Guide";
             troubleshootToolStripMenuItem.Click += fAQToolStripMenuItem_Click;
             // 
@@ -679,7 +687,7 @@ namespace Appium_Wizard
             // 
             reportAnIssueToolStripMenuItem.Image = Properties.Resources.bug;
             reportAnIssueToolStripMenuItem.Name = "reportAnIssueToolStripMenuItem";
-            reportAnIssueToolStripMenuItem.Size = new Size(255, 30);
+            reportAnIssueToolStripMenuItem.Size = new Size(247, 22);
             reportAnIssueToolStripMenuItem.Text = "Report an Issue | Feature Request";
             reportAnIssueToolStripMenuItem.Click += reportAnIssueToolStripMenuItem_Click;
             // 
@@ -687,7 +695,7 @@ namespace Appium_Wizard
             // 
             openLogsFolderToolstripMenuItem.Image = Properties.Resources.log;
             openLogsFolderToolstripMenuItem.Name = "openLogsFolderToolstripMenuItem";
-            openLogsFolderToolstripMenuItem.Size = new Size(255, 30);
+            openLogsFolderToolstripMenuItem.Size = new Size(247, 22);
             openLogsFolderToolstripMenuItem.Text = "Open Logs folder";
             openLogsFolderToolstripMenuItem.Click += openLogsFolderToolstripMenuItem_Click;
             // 
@@ -695,7 +703,7 @@ namespace Appium_Wizard
             // 
             startADiscussionToolStripMenuItem.Image = Properties.Resources.Discussion;
             startADiscussionToolStripMenuItem.Name = "startADiscussionToolStripMenuItem";
-            startADiscussionToolStripMenuItem.Size = new Size(255, 30);
+            startADiscussionToolStripMenuItem.Size = new Size(247, 22);
             startADiscussionToolStripMenuItem.Text = "Start a Discussion";
             startADiscussionToolStripMenuItem.Click += startADiscussionToolStripMenuItem_Click;
             // 
@@ -703,7 +711,7 @@ namespace Appium_Wizard
             // 
             checkForUpdatesToolStripMenuItem.Image = Properties.Resources.update;
             checkForUpdatesToolStripMenuItem.Name = "checkForUpdatesToolStripMenuItem";
-            checkForUpdatesToolStripMenuItem.Size = new Size(255, 30);
+            checkForUpdatesToolStripMenuItem.Size = new Size(247, 22);
             checkForUpdatesToolStripMenuItem.Text = "Check for Updates...";
             checkForUpdatesToolStripMenuItem.Click += checkForUpdatesToolStripMenuItem_Click;
             // 
@@ -711,7 +719,7 @@ namespace Appium_Wizard
             // 
             changeLogToolStripMenuItem.Image = Properties.Resources.changelog;
             changeLogToolStripMenuItem.Name = "changeLogToolStripMenuItem";
-            changeLogToolStripMenuItem.Size = new Size(255, 30);
+            changeLogToolStripMenuItem.Size = new Size(247, 22);
             changeLogToolStripMenuItem.Text = "Changelog";
             changeLogToolStripMenuItem.Click += changeLogToolStripMenuItem_Click;
             // 
@@ -719,7 +727,7 @@ namespace Appium_Wizard
             // 
             readMeToolStripMenuItem.Image = Properties.Resources.readme;
             readMeToolStripMenuItem.Name = "readMeToolStripMenuItem";
-            readMeToolStripMenuItem.Size = new Size(255, 30);
+            readMeToolStripMenuItem.Size = new Size(247, 22);
             readMeToolStripMenuItem.Text = "Read me";
             readMeToolStripMenuItem.Click += readMeToolStripMenuItem_Click;
             // 
@@ -727,7 +735,7 @@ namespace Appium_Wizard
             // 
             aboutToolStripMenuItem.Image = Properties.Resources.information;
             aboutToolStripMenuItem.Name = "aboutToolStripMenuItem";
-            aboutToolStripMenuItem.Size = new Size(255, 30);
+            aboutToolStripMenuItem.Size = new Size(247, 22);
             aboutToolStripMenuItem.Text = "About";
             aboutToolStripMenuItem.Click += aboutToolStripMenuItem_Click;
             // 
@@ -1036,18 +1044,6 @@ namespace Appium_Wizard
             tableLayoutPanel1.TabIndex = 16;
             tableLayoutPanel1.Visible = false;
             // 
-            // openInInspectorButton
-            // 
-            openInInspectorButton.Location = new Point(290, 247);
-            openInInspectorButton.Margin = new Padding(2);
-            openInInspectorButton.Name = "openInInspectorButton";
-            openInInspectorButton.Size = new Size(140, 22);
-            openInInspectorButton.TabIndex = 21;
-            openInInspectorButton.Text = "Open in Inspector";
-            openInInspectorButton.UseVisualStyleBackColor = true;
-            openInInspectorButton.Visible = false;
-            openInInspectorButton.Click += openInInspectorButton_Click;
-            // 
             // capabilityLabel
             // 
             capabilityLabel.AutoSize = true;
@@ -1059,6 +1055,18 @@ namespace Appium_Wizard
             capabilityLabel.TabIndex = 17;
             capabilityLabel.Text = "Capability";
             capabilityLabel.Visible = false;
+            // 
+            // openInInspectorButton
+            // 
+            openInInspectorButton.Location = new Point(290, 245);
+            openInInspectorButton.Margin = new Padding(2);
+            openInInspectorButton.Name = "openInInspectorButton";
+            openInInspectorButton.Size = new Size(140, 22);
+            openInInspectorButton.TabIndex = 21;
+            openInInspectorButton.Text = "Open in Inspector";
+            openInInspectorButton.UseVisualStyleBackColor = true;
+            openInInspectorButton.Visible = false;
+            openInInspectorButton.Click += openInInspectorButton_Click;
             // 
             // mandatorymsglabel
             // 
@@ -1116,14 +1124,6 @@ namespace Appium_Wizard
             reInitializeDeviceToolStripMenuItem.Size = new Size(173, 22);
             reInitializeDeviceToolStripMenuItem.Text = "Re-Initialize Device";
             reInitializeDeviceToolStripMenuItem.Click += reInitializeDeviceToolStripMenuItem_Click;
-            // 
-            // downloadPlatformToolsToolStripMenuItem
-            // 
-            downloadPlatformToolsToolStripMenuItem.Image = Properties.Resources.link;
-            downloadPlatformToolsToolStripMenuItem.Name = "downloadPlatformToolsToolStripMenuItem";
-            downloadPlatformToolsToolStripMenuItem.Size = new Size(226, 30);
-            downloadPlatformToolsToolStripMenuItem.Text = "Download Platform Tools";
-            downloadPlatformToolsToolStripMenuItem.Click += downloadPlatformToolsToolStripMenuItem_Click;
             // 
             // MainScreen
             // 

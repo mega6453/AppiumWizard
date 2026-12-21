@@ -567,6 +567,7 @@ namespace Appium_Wizard
                 {
                     panel1.Visible = false;
                     capabilityLabel.Visible = false;
+                    openInInspectorButton.Visible = false;
                     Open.Enabled = false;
                     OpenDropDownButton.Enabled = false;
                     DeleteDevice.Enabled = false;
@@ -609,6 +610,7 @@ namespace Appium_Wizard
         {
             panel1.Visible = true;
             capabilityLabel.Visible = true;
+            openInInspectorButton.Visible = true;
             string automationName = string.Empty;
             string jsonString = string.Empty;
             if (selectedOS.Equals("Android"))
@@ -1365,103 +1367,7 @@ namespace Appium_Wizard
         {
             try
             {
-                if (!isInspectorPluginInstalled)
-                {
-                    MessageBox.Show("Inspector plugin not installed. Please install the plugin from Server->Plugins Manager and restart the appium sever.",
-                                  "Inspector plugin not found",
-                                  MessageBoxButtons.OK,
-                                  MessageBoxIcon.Warning);
-                    return;
-                }
-
-                if (!AppiumServerSetup.portServerNumberAndFilePath.Any())
-                {
-                    MessageBox.Show("No active Appium server found. Please start a server first.",
-                                  "No Server Found",
-                                  MessageBoxButtons.OK,
-                                  MessageBoxIcon.Warning);
-                    return;
-                }
-
-                int selectedPort;
-
-                if (AppiumServerSetup.portServerNumberAndFilePath.Count == 1)
-                {
-                    // Only one server running, open directly without asking
-                    selectedPort = AppiumServerSetup.portServerNumberAndFilePath.First().Value.Item1;
-                }
-                else
-                {
-                    // Multiple servers running, let user pick one
-                    using (var form = new Form())
-                    {
-                        form.Text = "Select Server";
-                        form.Size = new Size(400, 250);
-                        form.StartPosition = FormStartPosition.CenterParent;
-                        form.FormBorderStyle = FormBorderStyle.FixedDialog;
-                        form.MaximizeBox = false;
-                        form.MinimizeBox = false;
-                        form.Padding = new Padding(10);
-
-                        var label = new Label
-                        {
-                            Text = "Select a server to open Inspector:",
-                            AutoSize = true,
-                            Location = new Point(15, 15)
-                        };
-
-                        var comboBox = new ComboBox
-                        {
-                            DropDownStyle = ComboBoxStyle.DropDownList,
-                            Location = new Point(15, 40),
-                            Width = 355,
-                            Height = 30
-                        };
-
-                        // Populate dropdown with server options
-                        foreach (var server in AppiumServerSetup.portServerNumberAndFilePath)
-                        {
-                            comboBox.Items.Add($"Server {server.Key} - Port {server.Value.Item1}");
-                        }
-                        comboBox.SelectedIndex = 0;
-
-                        var okButton = new Button
-                        {
-                            Text = "Open Inspector",
-                            Location = new Point(195, 110),
-                            Width = 175,
-                            Height = 35,
-                            DialogResult = DialogResult.OK,
-                            BackColor = Color.FromArgb(0, 122, 204),
-                            ForeColor = Color.White,
-                            FlatStyle = FlatStyle.Flat
-                        };
-
-                        var cancelButton = new Button
-                        {
-                            Text = "Cancel",
-                            Location = new Point(15, 110),
-                            Width = 175,
-                            Height = 35,
-                            DialogResult = DialogResult.Cancel,
-                            FlatStyle = FlatStyle.Flat
-                        };
-
-                        form.Controls.Add(label);
-                        form.Controls.Add(comboBox);
-                        form.Controls.Add(okButton);
-                        form.Controls.Add(cancelButton);
-                        form.AcceptButton = okButton;
-                        form.CancelButton = cancelButton;
-
-                        if (form.ShowDialog() != DialogResult.OK) return;
-
-                        // Get selected server port
-                        var selectedServerNumber = AppiumServerSetup.portServerNumberAndFilePath
-                            .Keys.ElementAt(comboBox.SelectedIndex);
-                        selectedPort = AppiumServerSetup.portServerNumberAndFilePath[selectedServerNumber].Item1;
-                    }
-                }
+                if (!TrySelectInspectorServerPort(out int selectedPort)) return;
 
                 OpenInspector(selectedPort);
                 GoogleAnalytics.SendEvent("InspectorToolStripMenuItem_Click");
@@ -1472,6 +1378,124 @@ namespace Appium_Wizard
             }
         }
 
+        private void openInInspectorButton_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(selectedDeviceCapability)) return;
+                if (!TrySelectInspectorServerPort(out int selectedPort)) return;
+
+                OpenInspectorWithCapabilities(selectedPort, selectedDeviceCapability);
+                GoogleAnalytics.SendEvent("OpenInInspectorButton_Click");
+            }
+            catch (Exception exception)
+            {
+                GoogleAnalytics.SendExceptionEvent("OpenInInspectorButton_Click", exception.Message);
+            }
+        }
+
+        private bool TrySelectInspectorServerPort(out int selectedPort)
+        {
+            selectedPort = 0;
+            if (!isInspectorPluginInstalled)
+            {
+                MessageBox.Show("Inspector plugin not installed. Please install the plugin from Server->Plugins Manager and restart the appium sever.",
+                              "Inspector plugin not found",
+                              MessageBoxButtons.OK,
+                              MessageBoxIcon.Warning);
+                return false;
+            }
+
+            if (!AppiumServerSetup.portServerNumberAndFilePath.Any())
+            {
+                MessageBox.Show("No active Appium server found. Please start a server first.",
+                              "No Server Found",
+                              MessageBoxButtons.OK,
+                              MessageBoxIcon.Warning);
+                return false;
+            }
+
+            if (AppiumServerSetup.portServerNumberAndFilePath.Count == 1)
+            {
+                // Only one server running, open directly without asking
+                selectedPort = AppiumServerSetup.portServerNumberAndFilePath.First().Value.Item1;
+            }
+            else
+            {
+                // Multiple servers running, let user pick one
+                using (var form = new Form())
+                {
+                    form.Text = "Select Server";
+                    form.Size = new Size(400, 250);
+                    form.StartPosition = FormStartPosition.CenterParent;
+                    form.FormBorderStyle = FormBorderStyle.FixedDialog;
+                    form.MaximizeBox = false;
+                    form.MinimizeBox = false;
+                    form.Padding = new Padding(10);
+
+                    var label = new Label
+                    {
+                        Text = "Select a server to open Inspector:",
+                        AutoSize = true,
+                        Location = new Point(15, 15)
+                    };
+
+                    var comboBox = new ComboBox
+                    {
+                        DropDownStyle = ComboBoxStyle.DropDownList,
+                        Location = new Point(15, 40),
+                        Width = 355,
+                        Height = 30
+                    };
+
+                    // Populate dropdown with server options
+                    foreach (var server in AppiumServerSetup.portServerNumberAndFilePath)
+                    {
+                        comboBox.Items.Add($"Server {server.Key} - Port {server.Value.Item1}");
+                    }
+                    comboBox.SelectedIndex = 0;
+
+                    var okButton = new Button
+                    {
+                        Text = "Open Inspector",
+                        Location = new Point(195, 110),
+                        Width = 175,
+                        Height = 35,
+                        DialogResult = DialogResult.OK,
+                        BackColor = Color.FromArgb(0, 122, 204),
+                        ForeColor = Color.White,
+                        FlatStyle = FlatStyle.Flat
+                    };
+
+                    var cancelButton = new Button
+                    {
+                        Text = "Cancel",
+                        Location = new Point(15, 110),
+                        Width = 175,
+                        Height = 35,
+                        DialogResult = DialogResult.Cancel,
+                        FlatStyle = FlatStyle.Flat
+                    };
+
+                    form.Controls.Add(label);
+                    form.Controls.Add(comboBox);
+                    form.Controls.Add(okButton);
+                    form.Controls.Add(cancelButton);
+                    form.AcceptButton = okButton;
+                    form.CancelButton = cancelButton;
+
+                    if (form.ShowDialog() != DialogResult.OK) return false;
+
+                    // Get selected server port
+                    var selectedServerNumber = AppiumServerSetup.portServerNumberAndFilePath
+                        .Keys.ElementAt(comboBox.SelectedIndex);
+                    selectedPort = AppiumServerSetup.portServerNumberAndFilePath[selectedServerNumber].Item1;
+                }
+            }
+
+            return true;
+        }
+
         private void OpenInspector(int portNumber)
         {
             ProcessStartInfo psInfo = new ProcessStartInfo
@@ -1480,6 +1504,33 @@ namespace Appium_Wizard
                 UseShellExecute = true
             };
             Process.Start(psInfo);
+        }
+
+        // Opens the Appium Inspector plugin page with the given capabilities pre-filled and the session auto-started.
+        // Uses the inspector's "state" and "autoStart" URL query parameters.
+        private void OpenInspectorWithCapabilities(int portNumber, string capabilitiesJson)
+        {
+            var caps = new List<object>();
+            var capsObject = Newtonsoft.Json.Linq.JObject.Parse(capabilitiesJson);
+            foreach (var property in capsObject.Properties())
+            {
+                string value = property.Value.Type == Newtonsoft.Json.Linq.JTokenType.String
+                    ? property.Value.ToString()
+                    : property.Value.ToString(Formatting.None);
+                string type = property.Value.Type switch
+                {
+                    Newtonsoft.Json.Linq.JTokenType.Boolean => "boolean",
+                    Newtonsoft.Json.Linq.JTokenType.Integer => "number",
+                    Newtonsoft.Json.Linq.JTokenType.Float => "number",
+                    Newtonsoft.Json.Linq.JTokenType.Object => "object",
+                    Newtonsoft.Json.Linq.JTokenType.Array => "object",
+                    _ => "text"
+                };
+                caps.Add(new { type, name = property.Name, value, enabled = true });
+            }
+            string state = JsonConvert.SerializeObject(new { caps }, Formatting.None);
+            string url = $"http://127.0.0.1:{portNumber}/inspector?state={Uri.EscapeDataString(state)}&autoStart=1";
+            Process.Start(new ProcessStartInfo { FileName = url, UseShellExecute = true });
         }
 
         private void xCUITestToolStripMenuItem_Click(object sender, EventArgs e)

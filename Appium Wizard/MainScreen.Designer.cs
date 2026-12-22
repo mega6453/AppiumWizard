@@ -131,6 +131,7 @@ namespace Appium_Wizard
             takeScreenshotToolStripMenuItem = new ToolStripMenuItem();
             unlockDeviceToolStripMenuItem = new ToolStripMenuItem();
             rebootDeviceToolStripMenuItem = new ToolStripMenuItem();
+            viewDeviceLogsToolStripMenuItem = new ToolStripMenuItem();
             label1 = new Label();
             tableLayoutPanel1 = new TableLayoutPanel();
             capabilityLabel = new Label();
@@ -967,9 +968,9 @@ namespace Appium_Wizard
             // contextMenuStrip4
             // 
             contextMenuStrip4.ImageScalingSize = new Size(24, 24);
-            contextMenuStrip4.Items.AddRange(new ToolStripItem[] { installAppToolStripMenuItem, launchAppToolStripMenuItem, refreshStatusToolStripMenuItem, takeScreenshotToolStripMenuItem, unlockDeviceToolStripMenuItem, rebootDeviceToolStripMenuItem });
+            contextMenuStrip4.Items.AddRange(new ToolStripItem[] { installAppToolStripMenuItem, launchAppToolStripMenuItem, refreshStatusToolStripMenuItem, takeScreenshotToolStripMenuItem, unlockDeviceToolStripMenuItem, rebootDeviceToolStripMenuItem, viewDeviceLogsToolStripMenuItem });
             contextMenuStrip4.Name = "contextMenuStrip4";
-            contextMenuStrip4.Size = new Size(240, 184);
+            contextMenuStrip4.Size = new Size(240, 236);
             // 
             // installAppToolStripMenuItem
             // 
@@ -1018,6 +1019,14 @@ namespace Appium_Wizard
             rebootDeviceToolStripMenuItem.Size = new Size(239, 30);
             rebootDeviceToolStripMenuItem.Text = "Reboot Device";
             rebootDeviceToolStripMenuItem.Click += rebootDeviceToolStripMenuItem_Click;
+            // 
+            // viewDeviceLogsToolStripMenuItem
+            // 
+            viewDeviceLogsToolStripMenuItem.Image = Properties.Resources.log;
+            viewDeviceLogsToolStripMenuItem.Name = "viewDeviceLogsToolStripMenuItem";
+            viewDeviceLogsToolStripMenuItem.Size = new Size(239, 30);
+            viewDeviceLogsToolStripMenuItem.Text = "View Device Logs";
+            viewDeviceLogsToolStripMenuItem.Click += viewDeviceLogsToolStripMenuItem_Click;
             // 
             // label1
             // 
@@ -1226,6 +1235,7 @@ namespace Appium_Wizard
         private ContextMenuStrip contextMenuStrip4;
         private ToolStripMenuItem installAppToolStripMenuItem;
         private ToolStripMenuItem rebootDeviceToolStripMenuItem;
+        private ToolStripMenuItem viewDeviceLogsToolStripMenuItem;
         private ToolStripMenuItem refreshStatusToolStripMenuItem;
         private ToolStripMenuItem launchAppToolStripMenuItem;
         private ToolStripMenuItem takeScreenshotToolStripMenuItem;

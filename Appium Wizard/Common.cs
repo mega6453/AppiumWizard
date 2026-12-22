@@ -1648,6 +1648,27 @@ namespace Appium_Wizard
             }
         }
 
+        private static List<int> GetProcessIdsRunningFromPath(string processName, string exePath)
+        {
+            List<int> ids = new List<int>();
+            string fullExePath = Path.GetFullPath(exePath);
+            foreach (var process in Process.GetProcessesByName(processName)) //example: adb (without .exe)
+            {
+                try
+                {
+                    if (string.Equals(Path.GetFullPath(process.MainModule.FileName), fullExePath, StringComparison.OrdinalIgnoreCase))
+                    {
+                        ids.Add(process.Id);
+                    }
+                }
+                catch (Exception)
+                {
+                    // Access denied or process exited; can't confirm it is ours, so skip it
+                }
+            }
+            return ids;
+        }
+
         public static void ScanForDetachedProcesses()
         {
             try
@@ -1655,40 +1676,33 @@ namespace Appium_Wizard
                 StringBuilder runningProcesses = new StringBuilder();
                 List<int> processIds = new List<int>();
 
-                Process[] iproxyProcesses = Process.GetProcessesByName("iproxy");
-                if (iproxyProcesses.Length > 0)
+                // Only include instances running from the Appium Wizard folder, so a user's own copies are left alone
+                var toolsToScan = new (string ProcessName, string ExePath)[]
                 {
-                    runningProcesses.AppendLine("iproxy");
-                    foreach (var process in iproxyProcesses)
-                    {
-                        processIds.Add(process.Id);
-                    }
-                }
-
-                Process[] iOSServerProcesses = Process.GetProcessesByName("iOSServer");
-                if (iOSServerProcesses.Length > 0)
+                    ("adb", FilesPath.adbFilePath),
+                    ("node", FilesPath.nodePath),
+                    ("iproxy", FilesPath.iProxyFilePath),
+                    ("ios", FilesPath.iOSServerFilePath),
+                    ("iOSServerPy", FilesPath.pymd3FilePath),
+                };
+                foreach (var (processName, exePath) in toolsToScan)
                 {
-                    runningProcesses.AppendLine("iOSServer");
-                    foreach (var process in iOSServerProcesses)
+                    List<int> ids = GetProcessIdsRunningFromPath(processName, exePath);
+                    if (ids.Count > 0)
                     {
-                        processIds.Add(process.Id);
-                    }
-                }
-
-                Process[] iOSServerPyProcesses = Process.GetProcessesByName("iOSServerPy");
-                if (iOSServerPyProcesses.Length > 0)
-                {
-                    runningProcesses.AppendLine("iOSServerPy");
-                    foreach (var process in iOSServerPyProcesses)
-                    {
-                        processIds.Add(process.Id);
+                        runningProcesses.AppendLine(processName);
+                        processIds.AddRange(ids);
                     }
                 }
 
                 if (runningProcesses.Length > 0)
                 {
                     var dialogResult = MessageBox.Show(
-                        $"The following Appium Wizard detached processes are running. If you did not start these processes manually, press Yes to kill the processes to run Appium Wizard smoothly or press No(You might face issues with your iOS execution):\n\n{runningProcesses}",
+                        $"The following Appium Wizard detached processes are running:\n\n{runningProcesses}\n" +
+                        "If you did not start these processes manually, press Yes to kill them so that Appium Wizard runs smoothly.\n\n" +
+                        "If you press No, you might face issues with your Android, iOS or Appium execution. " +
+                        "If you are facing any issues, it may be because your own copy of these processes is also running. " +
+                        "In that case, restart Appium Wizard, press Yes to kill these processes and try again.",
                         "Detached Process",
                         MessageBoxButtons.YesNo,
                         MessageBoxIcon.Warning);
@@ -1718,7 +1732,7 @@ namespace Appium_Wizard
             {
                 bool isIOS = os.Equals("iOS", StringComparison.OrdinalIgnoreCase);
                 string toolDir = Path.GetDirectoryName(isIOS ? FilesPath.iOSServerFilePath : FilesPath.adbFilePath);
-                string command = isIOS ? $".\\iOSServer.exe syslog --udid={udid}" : $".\\adb.exe -s {udid} logcat";
+                string command = isIOS ? $".\\ios.exe syslog --udid={udid}" : $".\\adb.exe -s {udid} logcat";
 
                 string logsFolder = Path.Combine(FilesPath.logsFilesPath, "DeviceLogs");
                 Directory.CreateDirectory(logsFolder);
@@ -2649,7 +2663,7 @@ namespace Appium_Wizard
         {
             KillExeRunningFromAppiumWizardFolder(FilesPath.adbFilePath, "adb");
             KillExeRunningFromAppiumWizardFolder(FilesPath.iProxyFilePath, "iproxy");
-            KillExeRunningFromAppiumWizardFolder(FilesPath.iOSServerFilePath, "iOSServer");
+            KillExeRunningFromAppiumWizardFolder(FilesPath.iOSServerFilePath, "ios");
             KillExeRunningFromAppiumWizardFolder(FilesPath.nodePath, "node");
             //KillExeRunningFromAppiumWizardFolder(FilesPath.pymd3FilePath, "iOSServerPy");
         }

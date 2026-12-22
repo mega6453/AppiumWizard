@@ -88,7 +88,7 @@
                     if (isPortBusy)
                     {
                         string processName = Common.RunNetstatAndFindProcessByPort(port).Item2;
-                        if (processName.ToLower().Contains("iproxy") || processName.ToLower().Contains("iosserver"))
+                        if (processName.ToLower().Contains("iproxy") || processName.ToLower().Equals("ios") || processName.ToLower().Equals("ios.exe"))
                         {
                             processName = processName + " (By Appium Wizard)";
                         }

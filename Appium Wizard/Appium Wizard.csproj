@@ -120,7 +120,7 @@
     <None Update="Resources\Executables\Common\FFMpeg\swscale-8.dll">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="Resources\Executables\iOS\iOSServer.exe">
+    <None Update="Resources\Executables\iOS\ios.exe">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Update="Resources\Executables\iOS\iproxy.exe">

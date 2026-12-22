@@ -2618,7 +2618,7 @@ namespace Appium_Wizard
             {
                 string iOSServerPath = Path.GetDirectoryName(FilesPath.iOSServerFilePath);
                 string windowTitle = "iOS Commands - Appium Wizard";
-                string cmdArguments = $"/K \"title {windowTitle} && cd /d \"{iOSServerPath}\" && doskey ios=iOSServer.exe $* && iOSServer.exe\"";
+                string cmdArguments = $"/K \"title {windowTitle} && cd /d \"{iOSServerPath}\" && doskey ios=ios.exe $* && ios.exe\"";
 
                 ProcessStartInfo psi = new ProcessStartInfo
                 {

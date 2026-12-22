@@ -463,7 +463,7 @@ namespace Appium_Wizard
         private void screenControlButtons(bool enable)
         {
             backToolStripMenuItem.Enabled = enable;
-            controlCenterToolStripMenuItem.Enabled = enable;            
+            controlCenterToolStripMenuItem.Enabled = enable;
             navigationHomeSplitButton.Enabled = enable;
             TakeScreenshotToolStripSplitButton1.Enabled = enable;
             launchSettingsToolStripMenuItem.Enabled = enable;
@@ -1525,7 +1525,7 @@ namespace Appium_Wizard
                 {
                     if (stopExecution)
                     {
-                        break;   
+                        break;
                     }
                     ExecuteRecordedActions();
                     executionCount++;
@@ -2260,6 +2260,12 @@ namespace Appium_Wizard
             {
                 ClearDrawing();
             }
+        }
+
+        private async void viewDeviceLogsToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            GoogleAnalytics.SendEvent("viewDeviceLogsToolStripMenuItem_Click_ScreenControl", OSType);
+            await Common.ViewDeviceLogs(udid, deviceName, OSType);
         }
 
         //<<<------------------------------------------------------------------------------------------------------------>>>

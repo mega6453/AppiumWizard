@@ -9,8 +9,6 @@
     using System.Windows.Forms;
     using NLog;
 
-    namespace Appium_Wizard
-    {
         public class ScrcpyEmbedder : IDisposable
         {
             private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
@@ -652,5 +650,4 @@
                 }
             }
         }
-    }
 }

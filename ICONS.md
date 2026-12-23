@@ -1,5 +1,5 @@
 # Icons
-This project uses icons from [Flaticon](https://www.flaticon.com/).  
+This project uses icons from [Flaticon](https://www.flaticon.com/) mostly and other provider as well.  
 Below is the full attribution list as required by the license.
 
 * <a href="https://www.flaticon.com/free-icons/left-arrow" title="left arrow icons">Left arrow icons created by Lizel Arina - Flaticon</a>
@@ -52,8 +52,9 @@ Below is the full attribution list as required by the license.
 * <a href="https://www.flaticon.com/free-icons/terminal" title="terminal icons">Terminal icons created by Assetwave - Flaticon</a>
 * <a href="https://www.flaticon.com/free-icons/mirror" title="mirror icons">Mirror icons created by meaicon - Flaticon</a>
 * <a href="https://www.flaticon.com/free-icons/app" title="app icons">App icons created by Those Icons - Flaticon</a>
+* <a href="https://github.com/appium/appium-inspector/tree/main/docs/assets/images" title="icon">Icon by Appium Inspector</a>
 
 ---
 
-🙏 Thanks to all the amazing creators on [Flaticon](https://www.flaticon.com/) for providing these icons.
+🙏 Thanks to all the amazing creators for providing these icons.
 

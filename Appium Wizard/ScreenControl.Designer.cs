@@ -41,6 +41,7 @@
             MoreToolStripButton = new ToolStripDropDownButton();
             UnlockScreen = new ToolStripMenuItem();
             manageAppsToolStripMenuItem = new ToolStripMenuItem();
+            viewDeviceLogsToolStripMenuItem = new ToolStripMenuItem();
             deviceInfoToolStripMenuItem = new ToolStripMenuItem();
             showDeviceInfoToolStripMenuItem = new ToolStripMenuItem();
             copySerialNumberToolStripMenuItem = new ToolStripMenuItem();
@@ -64,10 +65,10 @@
             TakeScreenshotToolStripSplitButton1 = new ToolStripSplitButton();
             recordScreenToolStripMenuItem = new ToolStripMenuItem();
             toolStripButton1 = new ToolStripSeparator();
-            objectSpyButton = new ToolStripButton();
+            objectSpyButton = new ToolStripSplitButton();
+            appiumInspectorToolStripMenuItem = new ToolStripMenuItem();
             statusStrip1 = new StatusStrip();
             toolStripStatusLabel = new ToolStripStatusLabel();
-            viewDeviceLogsToolStripMenuItem = new ToolStripMenuItem();
             ((System.ComponentModel.ISupportInitialize)ScreenWebView).BeginInit();
             toolStrip1.SuspendLayout();
             statusStrip1.SuspendLayout();
@@ -110,7 +111,7 @@
             // 
             AlwaysOnTopToolStripButton.Alignment = ToolStripItemAlignment.Right;
             AlwaysOnTopToolStripButton.DisplayStyle = ToolStripItemDisplayStyle.Image;
-            AlwaysOnTopToolStripButton.Image = Properties.Resources.pin;
+            AlwaysOnTopToolStripButton.Image = Appium_Wizard.Properties.Resources.pin;
             AlwaysOnTopToolStripButton.ImageTransparentColor = Color.Magenta;
             AlwaysOnTopToolStripButton.Name = "AlwaysOnTopToolStripButton";
             AlwaysOnTopToolStripButton.Size = new Size(28, 28);
@@ -128,7 +129,7 @@
             navigationHomeSplitButton.Alignment = ToolStripItemAlignment.Right;
             navigationHomeSplitButton.DisplayStyle = ToolStripItemDisplayStyle.Image;
             navigationHomeSplitButton.DropDownItems.AddRange(new ToolStripItem[] { recentToolStripMenuItem, backToolStripMenuItem, launchSettingsToolStripMenuItem, controlCenterToolStripMenuItem });
-            navigationHomeSplitButton.Image = Properties.Resources.home;
+            navigationHomeSplitButton.Image = Appium_Wizard.Properties.Resources.home;
             navigationHomeSplitButton.ImageTransparentColor = Color.Magenta;
             navigationHomeSplitButton.Name = "navigationHomeSplitButton";
             navigationHomeSplitButton.Size = new Size(40, 28);
@@ -138,7 +139,7 @@
             // 
             // recentToolStripMenuItem
             // 
-            recentToolStripMenuItem.Image = Properties.Resources.recentApps;
+            recentToolStripMenuItem.Image = Appium_Wizard.Properties.Resources.recentApps;
             recentToolStripMenuItem.Name = "recentToolStripMenuItem";
             recentToolStripMenuItem.Size = new Size(158, 22);
             recentToolStripMenuItem.Text = "Recent";
@@ -146,7 +147,7 @@
             // 
             // backToolStripMenuItem
             // 
-            backToolStripMenuItem.Image = Properties.Resources.left_arrow;
+            backToolStripMenuItem.Image = Appium_Wizard.Properties.Resources.left_arrow;
             backToolStripMenuItem.Name = "backToolStripMenuItem";
             backToolStripMenuItem.Size = new Size(158, 22);
             backToolStripMenuItem.Text = "Back";
@@ -154,7 +155,7 @@
             // 
             // launchSettingsToolStripMenuItem
             // 
-            launchSettingsToolStripMenuItem.Image = Properties.Resources.settings;
+            launchSettingsToolStripMenuItem.Image = Appium_Wizard.Properties.Resources.settings;
             launchSettingsToolStripMenuItem.Name = "launchSettingsToolStripMenuItem";
             launchSettingsToolStripMenuItem.Size = new Size(158, 22);
             launchSettingsToolStripMenuItem.Text = "Launch Settings";
@@ -162,7 +163,7 @@
             // 
             // controlCenterToolStripMenuItem
             // 
-            controlCenterToolStripMenuItem.Image = Properties.Resources.toggle_button;
+            controlCenterToolStripMenuItem.Image = Appium_Wizard.Properties.Resources.toggle_button;
             controlCenterToolStripMenuItem.Name = "controlCenterToolStripMenuItem";
             controlCenterToolStripMenuItem.Size = new Size(158, 22);
             controlCenterToolStripMenuItem.Text = "Control center";
@@ -172,7 +173,7 @@
             // 
             MoreToolStripButton.DisplayStyle = ToolStripItemDisplayStyle.Image;
             MoreToolStripButton.DropDownItems.AddRange(new ToolStripItem[] { UnlockScreen, manageAppsToolStripMenuItem, viewDeviceLogsToolStripMenuItem, deviceInfoToolStripMenuItem, infoToolStripMenuItem, executionStatusSettingsToolStripMenuItem });
-            MoreToolStripButton.Image = Properties.Resources.ellipsis;
+            MoreToolStripButton.Image = Appium_Wizard.Properties.Resources.ellipsis;
             MoreToolStripButton.ImageTransparentColor = Color.Magenta;
             MoreToolStripButton.Name = "MoreToolStripButton";
             MoreToolStripButton.Size = new Size(37, 28);
@@ -180,31 +181,39 @@
             // 
             // UnlockScreen
             // 
-            UnlockScreen.Image = Properties.Resources.Unlock;
+            UnlockScreen.Image = Appium_Wizard.Properties.Resources.Unlock;
             UnlockScreen.Name = "UnlockScreen";
-            UnlockScreen.Size = new Size(213, 30);
+            UnlockScreen.Size = new Size(205, 22);
             UnlockScreen.Text = "Unlock Screen";
             UnlockScreen.Click += UnlockScreen_Click;
             // 
             // manageAppsToolStripMenuItem
             // 
-            manageAppsToolStripMenuItem.Image = Properties.Resources.application;
+            manageAppsToolStripMenuItem.Image = Appium_Wizard.Properties.Resources.application;
             manageAppsToolStripMenuItem.Name = "manageAppsToolStripMenuItem";
-            manageAppsToolStripMenuItem.Size = new Size(213, 30);
+            manageAppsToolStripMenuItem.Size = new Size(205, 22);
             manageAppsToolStripMenuItem.Text = "Manage Apps";
             manageAppsToolStripMenuItem.Click += manageAppsToolStripMenuItem_Click;
+            // 
+            // viewDeviceLogsToolStripMenuItem
+            // 
+            viewDeviceLogsToolStripMenuItem.Image = Appium_Wizard.Properties.Resources.log;
+            viewDeviceLogsToolStripMenuItem.Name = "viewDeviceLogsToolStripMenuItem";
+            viewDeviceLogsToolStripMenuItem.Size = new Size(205, 22);
+            viewDeviceLogsToolStripMenuItem.Text = "View Device Logs";
+            viewDeviceLogsToolStripMenuItem.Click += viewDeviceLogsToolStripMenuItem_Click;
             // 
             // deviceInfoToolStripMenuItem
             // 
             deviceInfoToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { showDeviceInfoToolStripMenuItem, copySerialNumberToolStripMenuItem, copyUDIDToolStripMenuItem, copyModelNumberToolStripMenuItem, copyOSVersionToolStripMenuItem, copyAllInfoToolStripMenuItem });
-            deviceInfoToolStripMenuItem.Image = Properties.Resources.information;
+            deviceInfoToolStripMenuItem.Image = Appium_Wizard.Properties.Resources.information;
             deviceInfoToolStripMenuItem.Name = "deviceInfoToolStripMenuItem";
-            deviceInfoToolStripMenuItem.Size = new Size(213, 30);
+            deviceInfoToolStripMenuItem.Size = new Size(205, 22);
             deviceInfoToolStripMenuItem.Text = "Device Info";
             // 
             // showDeviceInfoToolStripMenuItem
             // 
-            showDeviceInfoToolStripMenuItem.Image = Properties.Resources.Discussion;
+            showDeviceInfoToolStripMenuItem.Image = Appium_Wizard.Properties.Resources.Discussion;
             showDeviceInfoToolStripMenuItem.Name = "showDeviceInfoToolStripMenuItem";
             showDeviceInfoToolStripMenuItem.Size = new Size(186, 22);
             showDeviceInfoToolStripMenuItem.Text = "Show Device Info";
@@ -212,7 +221,7 @@
             // 
             // copySerialNumberToolStripMenuItem
             // 
-            copySerialNumberToolStripMenuItem.Image = Properties.Resources.files;
+            copySerialNumberToolStripMenuItem.Image = Appium_Wizard.Properties.Resources.files;
             copySerialNumberToolStripMenuItem.Name = "copySerialNumberToolStripMenuItem";
             copySerialNumberToolStripMenuItem.Size = new Size(186, 22);
             copySerialNumberToolStripMenuItem.Text = "Copy Serial Number";
@@ -220,7 +229,7 @@
             // 
             // copyUDIDToolStripMenuItem
             // 
-            copyUDIDToolStripMenuItem.Image = Properties.Resources.files;
+            copyUDIDToolStripMenuItem.Image = Appium_Wizard.Properties.Resources.files;
             copyUDIDToolStripMenuItem.Name = "copyUDIDToolStripMenuItem";
             copyUDIDToolStripMenuItem.Size = new Size(186, 22);
             copyUDIDToolStripMenuItem.Text = "Copy UDID";
@@ -228,7 +237,7 @@
             // 
             // copyModelNumberToolStripMenuItem
             // 
-            copyModelNumberToolStripMenuItem.Image = Properties.Resources.files;
+            copyModelNumberToolStripMenuItem.Image = Appium_Wizard.Properties.Resources.files;
             copyModelNumberToolStripMenuItem.Name = "copyModelNumberToolStripMenuItem";
             copyModelNumberToolStripMenuItem.Size = new Size(186, 22);
             copyModelNumberToolStripMenuItem.Text = "Copy Model Number";
@@ -236,7 +245,7 @@
             // 
             // copyOSVersionToolStripMenuItem
             // 
-            copyOSVersionToolStripMenuItem.Image = Properties.Resources.files;
+            copyOSVersionToolStripMenuItem.Image = Appium_Wizard.Properties.Resources.files;
             copyOSVersionToolStripMenuItem.Name = "copyOSVersionToolStripMenuItem";
             copyOSVersionToolStripMenuItem.Size = new Size(186, 22);
             copyOSVersionToolStripMenuItem.Text = "Copy OS Version";
@@ -244,7 +253,7 @@
             // 
             // copyAllInfoToolStripMenuItem
             // 
-            copyAllInfoToolStripMenuItem.Image = Properties.Resources.files;
+            copyAllInfoToolStripMenuItem.Image = Appium_Wizard.Properties.Resources.files;
             copyAllInfoToolStripMenuItem.Name = "copyAllInfoToolStripMenuItem";
             copyAllInfoToolStripMenuItem.Size = new Size(186, 22);
             copyAllInfoToolStripMenuItem.Text = "Copy All Info";
@@ -253,14 +262,14 @@
             // infoToolStripMenuItem
             // 
             infoToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { copyProxyPortToolStripMenuItem1, copyScreenPortToolStripMenuItem1, copySessionIDToolStripMenuItem1, copySessionURLToolStripMenuItem1 });
-            infoToolStripMenuItem.Image = Properties.Resources.information;
+            infoToolStripMenuItem.Image = Appium_Wizard.Properties.Resources.information;
             infoToolStripMenuItem.Name = "infoToolStripMenuItem";
-            infoToolStripMenuItem.Size = new Size(213, 30);
+            infoToolStripMenuItem.Size = new Size(205, 22);
             infoToolStripMenuItem.Text = "Other Info";
             // 
             // copyProxyPortToolStripMenuItem1
             // 
-            copyProxyPortToolStripMenuItem1.Image = Properties.Resources.files;
+            copyProxyPortToolStripMenuItem1.Image = Appium_Wizard.Properties.Resources.files;
             copyProxyPortToolStripMenuItem1.Name = "copyProxyPortToolStripMenuItem1";
             copyProxyPortToolStripMenuItem1.Size = new Size(168, 22);
             copyProxyPortToolStripMenuItem1.Text = "Copy Proxy Port";
@@ -268,7 +277,7 @@
             // 
             // copyScreenPortToolStripMenuItem1
             // 
-            copyScreenPortToolStripMenuItem1.Image = Properties.Resources.files;
+            copyScreenPortToolStripMenuItem1.Image = Appium_Wizard.Properties.Resources.files;
             copyScreenPortToolStripMenuItem1.Name = "copyScreenPortToolStripMenuItem1";
             copyScreenPortToolStripMenuItem1.Size = new Size(168, 22);
             copyScreenPortToolStripMenuItem1.Text = "Copy Screen Port";
@@ -276,7 +285,7 @@
             // 
             // copySessionIDToolStripMenuItem1
             // 
-            copySessionIDToolStripMenuItem1.Image = Properties.Resources.files;
+            copySessionIDToolStripMenuItem1.Image = Appium_Wizard.Properties.Resources.files;
             copySessionIDToolStripMenuItem1.Name = "copySessionIDToolStripMenuItem1";
             copySessionIDToolStripMenuItem1.Size = new Size(168, 22);
             copySessionIDToolStripMenuItem1.Text = "Copy Session ID";
@@ -284,7 +293,7 @@
             // 
             // copySessionURLToolStripMenuItem1
             // 
-            copySessionURLToolStripMenuItem1.Image = Properties.Resources.files;
+            copySessionURLToolStripMenuItem1.Image = Appium_Wizard.Properties.Resources.files;
             copySessionURLToolStripMenuItem1.Name = "copySessionURLToolStripMenuItem1";
             copySessionURLToolStripMenuItem1.Size = new Size(168, 22);
             copySessionURLToolStripMenuItem1.Text = "Copy Session URL";
@@ -294,7 +303,7 @@
             // 
             executionStatusSettingsToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { showStatusTextToolStripMenuItem, showDrawingToolStripMenuItem });
             executionStatusSettingsToolStripMenuItem.Name = "executionStatusSettingsToolStripMenuItem";
-            executionStatusSettingsToolStripMenuItem.Size = new Size(213, 30);
+            executionStatusSettingsToolStripMenuItem.Size = new Size(205, 22);
             executionStatusSettingsToolStripMenuItem.Text = "Execution Status Settings";
             executionStatusSettingsToolStripMenuItem.ToolTipText = "Configure visual feedback during test execution";
             // 
@@ -325,7 +334,7 @@
             RecordAndStopRecordingSteps.Alignment = ToolStripItemAlignment.Right;
             RecordAndStopRecordingSteps.DisplayStyle = ToolStripItemDisplayStyle.Image;
             RecordAndStopRecordingSteps.DropDownItems.AddRange(new ToolStripItem[] { playStepsToolStripMenuItem, playStepsWithRepetitionsToolStripMenuItem, playStepsWithDurationToolStripMenuItem, readMeToolStripMenuItem });
-            RecordAndStopRecordingSteps.Image = Properties.Resources.RecordSteps;
+            RecordAndStopRecordingSteps.Image = Appium_Wizard.Properties.Resources.RecordSteps;
             RecordAndStopRecordingSteps.ImageTransparentColor = Color.Magenta;
             RecordAndStopRecordingSteps.Name = "RecordAndStopRecordingSteps";
             RecordAndStopRecordingSteps.Size = new Size(40, 28);
@@ -334,7 +343,7 @@
             // 
             // playStepsToolStripMenuItem
             // 
-            playStepsToolStripMenuItem.Image = Properties.Resources.play;
+            playStepsToolStripMenuItem.Image = Appium_Wizard.Properties.Resources.play;
             playStepsToolStripMenuItem.Name = "playStepsToolStripMenuItem";
             playStepsToolStripMenuItem.Size = new Size(197, 22);
             playStepsToolStripMenuItem.Text = "Play Steps";
@@ -342,7 +351,7 @@
             // 
             // playStepsWithRepetitionsToolStripMenuItem
             // 
-            playStepsWithRepetitionsToolStripMenuItem.Image = Properties.Resources.play;
+            playStepsWithRepetitionsToolStripMenuItem.Image = Appium_Wizard.Properties.Resources.play;
             playStepsWithRepetitionsToolStripMenuItem.Name = "playStepsWithRepetitionsToolStripMenuItem";
             playStepsWithRepetitionsToolStripMenuItem.Size = new Size(197, 22);
             playStepsWithRepetitionsToolStripMenuItem.Text = "Play Steps (Repetitions)";
@@ -350,7 +359,7 @@
             // 
             // playStepsWithDurationToolStripMenuItem
             // 
-            playStepsWithDurationToolStripMenuItem.Image = Properties.Resources.play;
+            playStepsWithDurationToolStripMenuItem.Image = Appium_Wizard.Properties.Resources.play;
             playStepsWithDurationToolStripMenuItem.Name = "playStepsWithDurationToolStripMenuItem";
             playStepsWithDurationToolStripMenuItem.Size = new Size(197, 22);
             playStepsWithDurationToolStripMenuItem.Text = "Play Steps (Duration)";
@@ -358,7 +367,7 @@
             // 
             // readMeToolStripMenuItem
             // 
-            readMeToolStripMenuItem.Image = Properties.Resources.readme;
+            readMeToolStripMenuItem.Image = Appium_Wizard.Properties.Resources.readme;
             readMeToolStripMenuItem.Name = "readMeToolStripMenuItem";
             readMeToolStripMenuItem.Size = new Size(197, 22);
             readMeToolStripMenuItem.Text = "Read me";
@@ -369,7 +378,7 @@
             TakeScreenshotToolStripSplitButton1.Alignment = ToolStripItemAlignment.Right;
             TakeScreenshotToolStripSplitButton1.DisplayStyle = ToolStripItemDisplayStyle.Image;
             TakeScreenshotToolStripSplitButton1.DropDownItems.AddRange(new ToolStripItem[] { recordScreenToolStripMenuItem });
-            TakeScreenshotToolStripSplitButton1.Image = Properties.Resources.screenshot;
+            TakeScreenshotToolStripSplitButton1.Image = Appium_Wizard.Properties.Resources.screenshot;
             TakeScreenshotToolStripSplitButton1.ImageTransparentColor = Color.Magenta;
             TakeScreenshotToolStripSplitButton1.Name = "TakeScreenshotToolStripSplitButton1";
             TakeScreenshotToolStripSplitButton1.Size = new Size(40, 28);
@@ -379,7 +388,7 @@
             // 
             // recordScreenToolStripMenuItem
             // 
-            recordScreenToolStripMenuItem.Image = Properties.Resources.record_button;
+            recordScreenToolStripMenuItem.Image = Appium_Wizard.Properties.Resources.record_button;
             recordScreenToolStripMenuItem.Name = "recordScreenToolStripMenuItem";
             recordScreenToolStripMenuItem.Size = new Size(149, 22);
             recordScreenToolStripMenuItem.Text = "Record Screen";
@@ -395,12 +404,21 @@
             // 
             objectSpyButton.Alignment = ToolStripItemAlignment.Right;
             objectSpyButton.DisplayStyle = ToolStripItemDisplayStyle.Image;
-            objectSpyButton.Image = Properties.Resources.search;
+            objectSpyButton.DropDownItems.AddRange(new ToolStripItem[] { appiumInspectorToolStripMenuItem });
+            objectSpyButton.Image = Appium_Wizard.Properties.Resources.search;
             objectSpyButton.ImageTransparentColor = Color.Magenta;
             objectSpyButton.Name = "objectSpyButton";
-            objectSpyButton.Size = new Size(28, 28);
-            objectSpyButton.ToolTipText = "Object Spy";
-            objectSpyButton.Click += objectSpyButton_Click;
+            objectSpyButton.Size = new Size(40, 28);
+            objectSpyButton.Text = "Object Spy";
+            objectSpyButton.ButtonClick += objectSpyButton_ButtonClick;
+            // 
+            // appiumInspectorToolStripMenuItem
+            // 
+            appiumInspectorToolStripMenuItem.Image = Appium_Wizard.Properties.Resources.appiuminspectoricon;
+            appiumInspectorToolStripMenuItem.Name = "appiumInspectorToolStripMenuItem";
+            appiumInspectorToolStripMenuItem.Size = new Size(177, 30);
+            appiumInspectorToolStripMenuItem.Text = "Appium Inspector";
+            appiumInspectorToolStripMenuItem.Click += appiumInspectorToolStripMenuItem_Click;
             // 
             // statusStrip1
             // 
@@ -423,14 +441,6 @@
             toolStripStatusLabel.Size = new Size(437, 17);
             toolStripStatusLabel.Spring = true;
             toolStripStatusLabel.TextAlign = ContentAlignment.MiddleLeft;
-            // 
-            // viewDeviceLogsToolStripMenuItem
-            // 
-            viewDeviceLogsToolStripMenuItem.Image = Properties.Resources.log;
-            viewDeviceLogsToolStripMenuItem.Name = "viewDeviceLogsToolStripMenuItem";
-            viewDeviceLogsToolStripMenuItem.Size = new Size(213, 30);
-            viewDeviceLogsToolStripMenuItem.Text = "View Device Logs";
-            viewDeviceLogsToolStripMenuItem.Click += viewDeviceLogsToolStripMenuItem_Click;
             // 
             // ScreenControl
             // 
@@ -469,7 +479,6 @@
         private ToolStripDropDownButton MoreToolStripButton;
         private ToolStripMenuItem UnlockScreen;
         private ToolStripMenuItem manageAppsToolStripMenuItem;
-        private ToolStripButton objectSpyButton;
         private StatusStrip statusStrip1;
         private ToolStripStatusLabel toolStripStatusLabel;
         private ToolStripSplitButton RecordAndStopRecordingSteps;
@@ -502,5 +511,7 @@
         private ToolStripSeparator toolStripSplitButton1;
         private ToolStripSeparator toolStripButton1;
         private ToolStripMenuItem viewDeviceLogsToolStripMenuItem;
+        private ToolStripSplitButton objectSpyButton;
+        private ToolStripMenuItem appiumInspectorToolStripMenuItem;
     }
 }

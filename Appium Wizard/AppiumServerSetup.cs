@@ -188,6 +188,9 @@ namespace Appium_Wizard
         //int proxyPort = 0;
         int screenDensity = 0;
         public static ConcurrentDictionary<string, string> sessionIdUDID = new ConcurrentDictionary<string, string>();
+        // Newest Appium session per device (udid -> session id + the port of the Appium server hosting it).
+        // Only the newest session of a device can work, since a new session restarts the on-device driver server.
+        public static ConcurrentDictionary<string, (string SessionId, int Port)> latestSessionByUdid = new ConcurrentDictionary<string, (string SessionId, int Port)>();
         // Per-serverNumber state, since a single AppiumServerSetup instance's OutputDataReceived
         // handler can be invoked concurrently for multiple devices/processes.
         private static readonly ConcurrentDictionary<int, string> deviceUDIDByServer = new ConcurrentDictionary<int, string>();
@@ -329,6 +332,10 @@ namespace Appium_Wizard
                             {
                                 currentSessionId = match1.Groups[1].Value;
                                 sessionIdUDID[currentSessionId] = currentUDID;
+                                if (!currentUDID.Equals("none") && portServerNumberAndFilePath.TryGetValue(serverNumber, out var serverInfo))
+                                {
+                                    latestSessionByUdid[currentUDID] = (currentSessionId, serverInfo.Item1);
+                                }
                                 if (MainScreen.udidProxyPort.ContainsKey(deviceUDID))
                                 {
                                     MainScreen.udidProxyPort[currentUDID] = webDriverAgentProxyPort;
@@ -406,6 +413,10 @@ namespace Appium_Wizard
                                 {
                                     udid = sessionIdUDID[sessionId];
                                     sessionIdUDID.TryRemove(sessionId, out _);
+                                    if (latestSessionByUdid.TryGetValue(udid, out var latest) && latest.SessionId == sessionId)
+                                    {
+                                        latestSessionByUdid.TryRemove(udid, out _);
+                                    }
                                     if (MainScreen.DeviceInfo.ContainsKey(udid))
                                     {
                                         string name = MainScreen.DeviceInfo[udid].Item1;

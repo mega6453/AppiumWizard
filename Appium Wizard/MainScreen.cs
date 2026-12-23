@@ -51,6 +51,7 @@ namespace Appium_Wizard
             InitializeComponent();
             inspectorButtonToolTip.AutoPopDelay = 15000;
             inspectorButtonToolTip.SetToolTip(openInInspectorButton, Common.InspectorButtonToolTip);
+            capabilityCopyButtonToolTip.SetToolTip(capabilityCopyButton, "Copy capabilities to clipboard");
             // Setup debounce timer
             resizeDebounceTimer = new Timer();
             resizeDebounceTimer.Interval = 200; // 200 ms debounce
@@ -1201,6 +1202,7 @@ namespace Appium_Wizard
 
         private ToolTip moreButtonToolTip = new ToolTip();
         private ToolTip inspectorButtonToolTip = new ToolTip();
+        private ToolTip capabilityCopyButtonToolTip = new ToolTip();
         bool isMessageDisplayed = false;
         private void MoreButton_MouseHover(object sender, EventArgs e)
         {

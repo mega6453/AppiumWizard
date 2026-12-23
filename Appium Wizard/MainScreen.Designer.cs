@@ -120,6 +120,7 @@ namespace Appium_Wizard
             showDeviceInfoToolStripMenuItem = new ToolStripMenuItem();
             usePreInstalledWDAToolStripMenuItem = new ToolStripMenuItem();
             panel1 = new Panel();
+            openInInspectorButton = new Button();
             capabilityCopyButton = new Button();
             richTextBox6 = new RichTextBox();
             contextMenuStrip3 = new ContextMenuStrip(components);
@@ -135,7 +136,6 @@ namespace Appium_Wizard
             label1 = new Label();
             tableLayoutPanel1 = new TableLayoutPanel();
             capabilityLabel = new Label();
-            openInInspectorButton = new Button();
             mandatorymsglabel = new Label();
             timer1 = new System.Windows.Forms.Timer(components);
             openLogsButton = new Button();
@@ -919,6 +919,7 @@ namespace Appium_Wizard
             // panel1
             // 
             panel1.BorderStyle = BorderStyle.FixedSingle;
+            panel1.Controls.Add(openInInspectorButton);
             panel1.Controls.Add(capabilityCopyButton);
             panel1.Controls.Add(richTextBox6);
             panel1.Location = new Point(21, 269);
@@ -928,12 +929,25 @@ namespace Appium_Wizard
             panel1.TabIndex = 13;
             panel1.Visible = false;
             // 
+            // openInInspectorButton
+            // 
+            openInInspectorButton.BackgroundImage = Properties.Resources.appiuminspectoricon;
+            openInInspectorButton.BackgroundImageLayout = ImageLayout.Stretch;
+            openInInspectorButton.Location = new Point(329, 2);
+            openInInspectorButton.Margin = new Padding(2);
+            openInInspectorButton.Name = "openInInspectorButton";
+            openInInspectorButton.Size = new Size(35, 31);
+            openInInspectorButton.TabIndex = 21;
+            openInInspectorButton.UseVisualStyleBackColor = true;
+            openInInspectorButton.Visible = false;
+            openInInspectorButton.Click += openInInspectorButton_Click;
+            // 
             // capabilityCopyButton
             // 
             capabilityCopyButton.BackColor = SystemColors.ControlLightLight;
             capabilityCopyButton.BackgroundImage = Properties.Resources.files;
             capabilityCopyButton.BackgroundImageLayout = ImageLayout.Stretch;
-            capabilityCopyButton.Location = new Point(368, -2);
+            capabilityCopyButton.Location = new Point(365, 2);
             capabilityCopyButton.Margin = new Padding(2);
             capabilityCopyButton.Name = "capabilityCopyButton";
             capabilityCopyButton.Size = new Size(40, 32);
@@ -970,7 +984,7 @@ namespace Appium_Wizard
             contextMenuStrip4.ImageScalingSize = new Size(24, 24);
             contextMenuStrip4.Items.AddRange(new ToolStripItem[] { installAppToolStripMenuItem, launchAppToolStripMenuItem, refreshStatusToolStripMenuItem, takeScreenshotToolStripMenuItem, unlockDeviceToolStripMenuItem, rebootDeviceToolStripMenuItem, viewDeviceLogsToolStripMenuItem });
             contextMenuStrip4.Name = "contextMenuStrip4";
-            contextMenuStrip4.Size = new Size(240, 236);
+            contextMenuStrip4.Size = new Size(240, 214);
             // 
             // installAppToolStripMenuItem
             // 
@@ -1065,18 +1079,6 @@ namespace Appium_Wizard
             capabilityLabel.Text = "Capability";
             capabilityLabel.Visible = false;
             // 
-            // openInInspectorButton
-            // 
-            openInInspectorButton.Location = new Point(290, 245);
-            openInInspectorButton.Margin = new Padding(2);
-            openInInspectorButton.Name = "openInInspectorButton";
-            openInInspectorButton.Size = new Size(140, 22);
-            openInInspectorButton.TabIndex = 21;
-            openInInspectorButton.Text = "Open in Inspector";
-            openInInspectorButton.UseVisualStyleBackColor = true;
-            openInInspectorButton.Visible = false;
-            openInInspectorButton.Click += openInInspectorButton_Click;
-            // 
             // mandatorymsglabel
             // 
             mandatorymsglabel.AutoSize = true;
@@ -1144,7 +1146,6 @@ namespace Appium_Wizard
             Controls.Add(openLogsButton);
             Controls.Add(mandatorymsglabel);
             Controls.Add(capabilityLabel);
-            Controls.Add(openInInspectorButton);
             Controls.Add(tableLayoutPanel1);
             Controls.Add(label1);
             Controls.Add(panel1);

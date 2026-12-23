@@ -1,5 +1,4 @@
-﻿using Appium_Wizard.Appium_Wizard;
-using Appium_Wizard.Properties;
+﻿using Appium_Wizard.Properties;
 using Microsoft.VisualBasic;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
@@ -109,6 +108,7 @@ namespace Appium_Wizard
         public ScreenControl(string os, string Version, string udid, int width, int height, string session, string selectedDeviceName, int proxyPort, int screenPort, string deviceModel, bool useScrcpy = true)
         {
             InitializeComponent();
+            SetInspectorMenuToolTip();
             this.OSType = os;
             this.OSVersion = Version;
             this.udid = udid;
@@ -2266,6 +2266,24 @@ namespace Appium_Wizard
         {
             GoogleAnalytics.SendEvent("viewDeviceLogsToolStripMenuItem_Click_ScreenControl", OSType);
             await Common.ViewDeviceLogs(udid, deviceName, OSType);
+        }
+
+        // Tooltip is applied in code so the designer file stays untouched.
+        private void SetInspectorMenuToolTip()
+        {
+            appiumInspectorToolStripMenuItem.ToolTipText = Common.InspectorButtonToolTip;
+        }
+
+        private async void appiumInspectorToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            GoogleAnalytics.SendEvent("appiumInspectorToolStripMenuItem_Click_ScreenControl", OSType);
+            await Common.OpenDeviceInInspector(Common.BuildDeviceCapabilities(OSType, OSVersion, udid), udid);
+        }
+
+        private void objectSpyButton_ButtonClick(object sender, EventArgs e)
+        {
+            Object_Spy object_Spy = new Object_Spy(OSType, proxyPort, width, height, sessionId, deviceName, udid);
+            object_Spy.Show();
         }
 
         //<<<------------------------------------------------------------------------------------------------------------>>>

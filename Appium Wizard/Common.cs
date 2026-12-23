@@ -1648,6 +1648,27 @@ namespace Appium_Wizard
             }
         }
 
+        private static List<int> GetProcessIdsRunningFromPath(string processName, string exePath)
+        {
+            List<int> ids = new List<int>();
+            string fullExePath = Path.GetFullPath(exePath);
+            foreach (var process in Process.GetProcessesByName(processName)) //example: adb (without .exe)
+            {
+                try
+                {
+                    if (string.Equals(Path.GetFullPath(process.MainModule.FileName), fullExePath, StringComparison.OrdinalIgnoreCase))
+                    {
+                        ids.Add(process.Id);
+                    }
+                }
+                catch (Exception)
+                {
+                    // Access denied or process exited; can't confirm it is ours, so skip it
+                }
+            }
+            return ids;
+        }
+
         public static void ScanForDetachedProcesses()
         {
             try
@@ -1655,40 +1676,33 @@ namespace Appium_Wizard
                 StringBuilder runningProcesses = new StringBuilder();
                 List<int> processIds = new List<int>();
 
-                Process[] iproxyProcesses = Process.GetProcessesByName("iproxy");
-                if (iproxyProcesses.Length > 0)
+                // Only include instances running from the Appium Wizard folder, so a user's own copies are left alone
+                var toolsToScan = new (string ProcessName, string ExePath)[]
                 {
-                    runningProcesses.AppendLine("iproxy");
-                    foreach (var process in iproxyProcesses)
-                    {
-                        processIds.Add(process.Id);
-                    }
-                }
-
-                Process[] iOSServerProcesses = Process.GetProcessesByName("iOSServer");
-                if (iOSServerProcesses.Length > 0)
+                    ("adb", FilesPath.adbFilePath),
+                    ("node", FilesPath.nodePath),
+                    ("iproxy", FilesPath.iProxyFilePath),
+                    ("ios", FilesPath.iOSServerFilePath),
+                    ("iOSServerPy", FilesPath.pymd3FilePath),
+                };
+                foreach (var (processName, exePath) in toolsToScan)
                 {
-                    runningProcesses.AppendLine("iOSServer");
-                    foreach (var process in iOSServerProcesses)
+                    List<int> ids = GetProcessIdsRunningFromPath(processName, exePath);
+                    if (ids.Count > 0)
                     {
-                        processIds.Add(process.Id);
-                    }
-                }
-
-                Process[] iOSServerPyProcesses = Process.GetProcessesByName("iOSServerPy");
-                if (iOSServerPyProcesses.Length > 0)
-                {
-                    runningProcesses.AppendLine("iOSServerPy");
-                    foreach (var process in iOSServerPyProcesses)
-                    {
-                        processIds.Add(process.Id);
+                        runningProcesses.AppendLine(processName);
+                        processIds.AddRange(ids);
                     }
                 }
 
                 if (runningProcesses.Length > 0)
                 {
                     var dialogResult = MessageBox.Show(
-                        $"The following Appium Wizard detached processes are running. If you did not start these processes manually, press Yes to kill the processes to run Appium Wizard smoothly or press No(You might face issues with your iOS execution):\n\n{runningProcesses}",
+                        $"The following Appium Wizard detached processes are running:\n\n{runningProcesses}\n" +
+                        "If you did not start these processes manually, press Yes to kill them so that Appium Wizard runs smoothly.\n\n" +
+                        "If you press No, you might face issues with your Android, iOS or Appium execution. " +
+                        "If you are facing any issues, it may be because your own copy of these processes is also running. " +
+                        "In that case, restart Appium Wizard, press Yes to kill these processes and try again.",
                         "Detached Process",
                         MessageBoxButtons.YesNo,
                         MessageBoxIcon.Warning);
@@ -1718,7 +1732,7 @@ namespace Appium_Wizard
             {
                 bool isIOS = os.Equals("iOS", StringComparison.OrdinalIgnoreCase);
                 string toolDir = Path.GetDirectoryName(isIOS ? FilesPath.iOSServerFilePath : FilesPath.adbFilePath);
-                string command = isIOS ? $".\\iOSServer.exe syslog --udid={udid}" : $".\\adb.exe -s {udid} logcat";
+                string command = isIOS ? $".\\ios.exe syslog --udid={udid}" : $".\\adb.exe -s {udid} logcat";
 
                 string logsFolder = Path.Combine(FilesPath.logsFilesPath, "DeviceLogs");
                 Directory.CreateDirectory(logsFolder);
@@ -1765,6 +1779,221 @@ namespace Appium_Wizard
                 Logger.Error(ex, "ViewDeviceLogs - exception");
                 MessageBox.Show("Unable to view device logs.\n" + ex.Message, "Device Logs", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+        }
+
+        // Shared by the MainScreen button and the ScreenControl menu item that call OpenDeviceInInspector.
+        public const string InspectorButtonToolTip =
+            "Opens the device in Appium Inspector. Attaches to the running session if there is one, otherwise starts a new session.\n\n" +
+            "To keep an attached session running, click \"Detach from Session\" (plug icon) in Inspector before closing the tab. " +
+            "Closing the tab without detaching ends the session.";
+
+        private static readonly HttpClient inspectorHttpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(3) };
+
+        /// <summary>
+        /// Builds the Appium Inspector (plugin) deep link that attaches to an already running session.
+        /// Uses the inspector's "state" and "autoStart" URL query parameters.
+        /// </summary>
+        public static string GetInspectorAttachUrl(int port, string sessionId)
+        {
+            var state = new
+            {
+                server = new { remote = new { hostname = "127.0.0.1", port, path = "/", ssl = false } },
+                attachSessId = sessionId
+            };
+            string json = Newtonsoft.Json.JsonConvert.SerializeObject(state, Newtonsoft.Json.Formatting.None);
+            return $"http://127.0.0.1:{port}/inspector?state={Uri.EscapeDataString(json)}&autoStart=1";
+        }
+
+        // true = session is running, false = server says it is gone, null = could not tell (server unreachable, timeout).
+        private static async Task<bool?> IsAppiumSessionAlive(int port, string sessionId)
+        {
+            try
+            {
+                using var response = await inspectorHttpClient.GetAsync($"http://127.0.0.1:{port}/session/{sessionId}");
+                if (response.IsSuccessStatusCode) return true;
+                if (response.StatusCode == HttpStatusCode.NotFound) return false;
+                return null;
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// Builds the default Appium capabilities (as JSON) used to start a session for a device from Inspector.
+        /// </summary>
+        public static string BuildDeviceCapabilities(string os, string osVersion, string udid)
+        {
+            var caps = new JObject
+            {
+                ["platformName"] = os,
+                ["appium:platformVersion"] = osVersion,
+                ["appium:automationName"] = os.Equals("Android", StringComparison.OrdinalIgnoreCase) ? "UiAutomator2" : "XCUITest",
+                ["appium:udid"] = udid
+            };
+            return caps.ToString(Newtonsoft.Json.Formatting.Indented);
+        }
+
+        /// <summary>
+        /// Opens the device in Appium Inspector. If the device already has a running Appium session, Inspector attaches to it;
+        /// otherwise Inspector starts a new session with the given capabilities.
+        /// A new session is created only when the server confirms the old one is gone, because a new session
+        /// would break a session that is still running (only the newest session of a device can work).
+        /// Pass every identifier the device may be known by (e.g. udid and wireless IP); the first one with a session is used.
+        /// </summary>
+        public static async Task OpenDeviceInInspector(string capabilitiesJson, params string[] deviceIds)
+        {
+            try
+            {
+                if (!MainScreen.isInspectorPluginInstalled)
+                {
+                    MessageBox.Show("Inspector plugin not installed. Please install the plugin from Server->Plugins Manager and restart the appium sever.",
+                                    "Inspector plugin not found", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                string foundId = deviceIds.FirstOrDefault(id => !string.IsNullOrEmpty(id) && AppiumServerSetup.latestSessionByUdid.ContainsKey(id));
+                if (foundId != null && AppiumServerSetup.latestSessionByUdid.TryGetValue(foundId, out var session))
+                {
+                    bool? alive = await IsAppiumSessionAlive(session.Port, session.SessionId);
+                    if (alive != false)
+                    {
+                        Process.Start(new ProcessStartInfo { FileName = GetInspectorAttachUrl(session.Port, session.SessionId), UseShellExecute = true });
+                        return;
+                    }
+                    // The session ended without a DELETE in the log (e.g. command timeout), so forget it.
+                    AppiumServerSetup.latestSessionByUdid.TryRemove(foundId, out _);
+                }
+
+                if (!TrySelectInspectorServerPort(out int port)) return;
+                OpenInspectorWithCapabilities(port, capabilitiesJson);
+            }
+            catch (Exception ex)
+            {
+                Logger.Error(ex, "OpenDeviceInInspector - exception");
+                MessageBox.Show("Unable to open Inspector.\n" + ex.Message, "Inspector", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        /// <summary>
+        /// Returns the port of the Appium server to open Inspector on. Asks the user to pick when several servers are running.
+        /// </summary>
+        public static bool TrySelectInspectorServerPort(out int selectedPort)
+        {
+            selectedPort = 0;
+            if (!AppiumServerSetup.portServerNumberAndFilePath.Any())
+            {
+                MessageBox.Show("No active Appium server found. Please start a server first.",
+                              "No Server Found",
+                              MessageBoxButtons.OK,
+                              MessageBoxIcon.Warning);
+                return false;
+            }
+
+            if (AppiumServerSetup.portServerNumberAndFilePath.Count == 1)
+            {
+                // Only one server running, open directly without asking
+                selectedPort = AppiumServerSetup.portServerNumberAndFilePath.First().Value.Item1;
+                return true;
+            }
+
+            // Multiple servers running, let user pick one
+            using (var form = new Form())
+            {
+                form.Text = "Select Server";
+                form.Size = new Size(400, 250);
+                form.StartPosition = FormStartPosition.CenterParent;
+                form.FormBorderStyle = FormBorderStyle.FixedDialog;
+                form.MaximizeBox = false;
+                form.MinimizeBox = false;
+                form.Padding = new Padding(10);
+
+                var label = new Label
+                {
+                    Text = "Select a server to open Inspector:",
+                    AutoSize = true,
+                    Location = new Point(15, 15)
+                };
+
+                var comboBox = new ComboBox
+                {
+                    DropDownStyle = ComboBoxStyle.DropDownList,
+                    Location = new Point(15, 40),
+                    Width = 355,
+                    Height = 30
+                };
+
+                foreach (var server in AppiumServerSetup.portServerNumberAndFilePath)
+                {
+                    comboBox.Items.Add($"Server {server.Key} - Port {server.Value.Item1}");
+                }
+                comboBox.SelectedIndex = 0;
+
+                var okButton = new Button
+                {
+                    Text = "Open Inspector",
+                    Location = new Point(195, 110),
+                    Width = 175,
+                    Height = 35,
+                    DialogResult = DialogResult.OK,
+                    BackColor = Color.FromArgb(0, 122, 204),
+                    ForeColor = Color.White,
+                    FlatStyle = FlatStyle.Flat
+                };
+
+                var cancelButton = new Button
+                {
+                    Text = "Cancel",
+                    Location = new Point(15, 110),
+                    Width = 175,
+                    Height = 35,
+                    DialogResult = DialogResult.Cancel,
+                    FlatStyle = FlatStyle.Flat
+                };
+
+                form.Controls.Add(label);
+                form.Controls.Add(comboBox);
+                form.Controls.Add(okButton);
+                form.Controls.Add(cancelButton);
+                form.AcceptButton = okButton;
+                form.CancelButton = cancelButton;
+
+                if (form.ShowDialog() != DialogResult.OK) return false;
+
+                var selectedServerNumber = AppiumServerSetup.portServerNumberAndFilePath.Keys.ElementAt(comboBox.SelectedIndex);
+                selectedPort = AppiumServerSetup.portServerNumberAndFilePath[selectedServerNumber].Item1;
+                return true;
+            }
+        }
+
+        /// <summary>
+        /// Opens the Appium Inspector plugin page with the given capabilities pre-filled and the session auto-started.
+        /// Uses the inspector's "state" and "autoStart" URL query parameters.
+        /// </summary>
+        public static void OpenInspectorWithCapabilities(int portNumber, string capabilitiesJson)
+        {
+            var caps = new List<object>();
+            var capsObject = JObject.Parse(capabilitiesJson);
+            foreach (var property in capsObject.Properties())
+            {
+                string value = property.Value.Type == JTokenType.String
+                    ? property.Value.ToString()
+                    : property.Value.ToString(Newtonsoft.Json.Formatting.None);
+                string type = property.Value.Type switch
+                {
+                    JTokenType.Boolean => "boolean",
+                    JTokenType.Integer => "number",
+                    JTokenType.Float => "number",
+                    JTokenType.Object => "object",
+                    JTokenType.Array => "object",
+                    _ => "text"
+                };
+                caps.Add(new { type, name = property.Name, value, enabled = true });
+            }
+            string state = Newtonsoft.Json.JsonConvert.SerializeObject(new { caps }, Newtonsoft.Json.Formatting.None);
+            string url = $"http://127.0.0.1:{portNumber}/inspector?state={Uri.EscapeDataString(state)}&autoStart=1";
+            Process.Start(new ProcessStartInfo { FileName = url, UseShellExecute = true });
         }
 
         public static void DeleteLogFiles()
@@ -2649,7 +2878,7 @@ namespace Appium_Wizard
         {
             KillExeRunningFromAppiumWizardFolder(FilesPath.adbFilePath, "adb");
             KillExeRunningFromAppiumWizardFolder(FilesPath.iProxyFilePath, "iproxy");
-            KillExeRunningFromAppiumWizardFolder(FilesPath.iOSServerFilePath, "iOSServer");
+            KillExeRunningFromAppiumWizardFolder(FilesPath.iOSServerFilePath, "ios");
             KillExeRunningFromAppiumWizardFolder(FilesPath.nodePath, "node");
             //KillExeRunningFromAppiumWizardFolder(FilesPath.pymd3FilePath, "iOSServerPy");
         }

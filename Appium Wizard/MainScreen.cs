@@ -19,6 +19,7 @@ namespace Appium_Wizard
         public static List<int> runningProcessesPortNumbers = new List<int>();
         private int labelStartPosition; bool isUpdateAvailable;
         string? latestVersion;
+        string? pendingMandatoryUpdateNotes;
         Dictionary<string, string> releaseInfo = new Dictionary<string, string>();
         public static Dictionary<string, Tuple<string, string>> DeviceInfo = new Dictionary<string, Tuple<string, string>>();
         public static Dictionary<string, int> udidProxyPort = new Dictionary<string, int>();
@@ -196,28 +197,34 @@ namespace Appium_Wizard
         {
             try
             {
-                if (releaseInfo.ContainsKey("tag_name"))
+                try
                 {
-                    latestVersion = releaseInfo["tag_name"];
-                    Version thisAppVersion = new Version(VersionInfo.VersionNumber);
-                    Version latestVersionObj = new Version(latestVersion.Substring(1));
-                    isUpdateAvailable = latestVersionObj > thisAppVersion;
-                    if (isUpdateAvailable)
+                    if (releaseInfo.ContainsKey("tag_name"))
                     {
-                        string updateMessage = "Appium Wizard new version " + latestVersion + " is available for update. Go to \"Help -> Check for updates\" to open the download page.";
-                        ShowMessage(updateMessage);
-
-                        // Check for mandatory update
-                        if (releaseInfo.ContainsKey("body"))
+                        latestVersion = releaseInfo["tag_name"];
+                        Version thisAppVersion = new Version(VersionInfo.VersionNumber);
+                        Version latestVersionObj = new Version(latestVersion.TrimStart('v', 'V'));
+                        isUpdateAvailable = latestVersionObj > thisAppVersion;
+                        if (isUpdateAvailable)
                         {
-                            string releaseNotes = releaseInfo["body"];
-                            if (releaseNotes.Contains("", StringComparison.OrdinalIgnoreCase) ||
-                                releaseNotes.Contains("(Mandatory Update)", StringComparison.OrdinalIgnoreCase))
+                            string updateMessage = "Appium Wizard new version " + latestVersion + " is available for update. Go to \"Help -> Check for updates\" to open the download page.";
+                            ShowMessage(updateMessage);
+
+                            // Check for mandatory update; the popup is shown later from MainScreen_Shown
+                            if (releaseInfo.ContainsKey("body"))
                             {
-                                ShowMandatoryUpdateNotification(latestVersion, releaseNotes);
+                                string releaseNotes = releaseInfo["body"];
+                                if (releaseNotes.Contains("(Mandatory Update)", StringComparison.OrdinalIgnoreCase))
+                                {
+                                    pendingMandatoryUpdateNotes = releaseNotes;
+                                }
                             }
                         }
                     }
+                }
+                catch (Exception ex)
+                {
+                    GoogleAnalytics.SendExceptionEvent("Check_Software_update_On_Load_VersionCheck", ex.Message);
                 }
                 var result = Database.QueryDataFromNotificationsTable();
                 DeviceConnectedNotification = result["DeviceConnected"].Equals("Enable");
@@ -439,6 +446,12 @@ namespace Appium_Wizard
 
         private void MainScreen_Shown(object sender, EventArgs e)
         {
+            if (pendingMandatoryUpdateNotes != null)
+            {
+                var notes = pendingMandatoryUpdateNotes;
+                pendingMandatoryUpdateNotes = null;
+                BeginInvoke(new Action(() => ShowMandatoryUpdateNotification(latestVersion ?? "", notes)));
+            }
             try
             {
                 iOS_Executor.selectediOSExecutor = Database.QueryDataFromiOSExecutorTable();

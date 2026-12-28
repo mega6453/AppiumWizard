@@ -46,9 +46,12 @@ namespace Appium_Wizard
         private bool isClosingInProgress = false;
         public static bool isInspectorPluginInstalled;
 
+        private readonly ServersPanel serversPanel = new ServersPanel();
+
         public MainScreen()
         {
             InitializeComponent();
+            Controls.Add(serversPanel);
             inspectorButtonToolTip.AutoPopDelay = 15000;
             inspectorButtonToolTip.SetToolTip(openInInspectorButton, Common.InspectorButtonToolTip);
             capabilityCopyButtonToolTip.SetToolTip(capabilityCopyButton, "Copy capabilities to clipboard");
@@ -333,7 +336,19 @@ namespace Appium_Wizard
 
                 // Position the open logs button
                 openLogsButton.Location = new Point(tabControl1.Right - openLogsButton.Width, tabControl1.Top);
+
+                PositionServersPanel();
             }
+        }
+
+        // Fills the space below the capability box, at the same width as the device list.
+        private void PositionServersPanel()
+        {
+            float scale = DeviceDpi / 96f;
+            int top = panel1.Bottom + (int)(12 * scale);
+            // The panel sets its own height to fit its rows, up to the space left in the window.
+            serversPanel.MaximumSize = new Size(0, Math.Max(1, ClientSize.Height - top - (int)(10 * scale)));
+            serversPanel.SetBounds(listView1.Left, top, listView1.Width, serversPanel.Height);
         }
 
         private void SetListViewColumnWidths(float dpiScale)
@@ -3068,6 +3083,8 @@ namespace Appium_Wizard
                 // Reposition open logs button
                 openLogsButton.Location = new Point(tabControl1.Right - openLogsButton.Width, tabControl1.Top);
 
+                PositionServersPanel();
+
                 // Force refresh of all controls
                 this.Invalidate(true);
                 this.Update();
@@ -3131,6 +3148,8 @@ namespace Appium_Wizard
                     SetWebViewSizes(tabControlSize);
 
                     openLogsButton.Location = new Point(tabControl1.Right - openLogsButton.Width, tabControl1.Top);
+
+                    PositionServersPanel();
 
                     this.PerformLayout();
                     this.Invalidate(true);

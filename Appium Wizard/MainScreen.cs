@@ -70,6 +70,7 @@ namespace Appium_Wizard
             InitializeMemoryCleanupTimer();
             RefreshDeviceListView();
             this.Text = "Appium Wizard " + VersionInfo.VersionNumber;
+            DeviceStatusColumn.Attach(listView1, 3);
             USBWatcher usb = new USBWatcher(listView1);
             usb.Start();
             labelStartPosition = this.Width - label1.Width;
@@ -270,28 +271,13 @@ namespace Appium_Wizard
                 // Get the current DPI scaling factor
                 float dpiX = g.DpiX / 96.0f;
 
-                // Calculate the new width based on the scaling factor
-                int baseListViewWidth = 405;
-                int newListViewWidth = (int)(baseListViewWidth * dpiX);
-
-                // Adjust column widths and calculate total column width
-                int totalColumnWidth = (int)((150 + 50 + 80 + 60 + 60) * dpiX);
-
-                // Ensure ListView width is enough to fit all columns without scroll bar
-                listView1.Width = Math.Max(newListViewWidth, totalColumnWidth);
+                listView1.Width = (int)(DeviceListBaseWidth * dpiX);
 
                 // Adjust Form width accordingly
                 this.Width = listView1.Width + (this.Width - this.ClientSize.Width);
 
-                // Set column widths
-                listView1.Columns[0].Width = (int)(150 * dpiX);
-                listView1.Columns[1].Width = (int)(50 * dpiX);
-                listView1.Columns[2].Width = (int)(80 * dpiX);
-                listView1.Columns[3].Width = (int)(60 * dpiX);
-                listView1.Columns[4].Width = (int)(0 * dpiX);
-                listView1.Columns[5].Width = (int)(60 * dpiX);
-                listView1.Columns[6].Width = (int)(0 * dpiX);
-                var size = new Size(this.Width - totalColumnWidth - 100, this.Height - 150);
+                SetListViewColumnWidths(dpiX);
+                var size = new Size(this.Width - listView1.Width - 100, this.Height - 150);
                 tabControl1.Left = listView1.Width + 50;
                 tabControl1.Size = size;
                 server1WebView.Size = size;
@@ -304,6 +290,8 @@ namespace Appium_Wizard
             // App version is now tracked as a user property set in LoadingScreen
         }
 
+        private const int DeviceListBaseWidth = 405; // at 96 DPI
+
         private void PerformInitialLayout()
         {
             using (Graphics g = this.CreateGraphics())
@@ -312,12 +300,7 @@ namespace Appium_Wizard
                 currentDpi = g.DpiX;
 
                 // Calculate sizes based on DPI
-                int baseListViewWidth = 405;
-                int newListViewWidth = (int)(baseListViewWidth * dpiX);
-                int totalColumnWidth = (int)((150 + 50 + 80 + 60 + 60) * dpiX);
-
-                // Ensure ListView width is enough to fit all columns without scroll bar
-                listView1.Width = Math.Max(newListViewWidth, totalColumnWidth);
+                listView1.Width = (int)(DeviceListBaseWidth * dpiX);
 
                 // Adjust Form width accordingly
                 int newFormWidth = listView1.Width + (this.Width - this.ClientSize.Width) + 50;
@@ -353,13 +336,14 @@ namespace Appium_Wizard
 
         private void SetListViewColumnWidths(float dpiScale)
         {
-            listView1.Columns[0].Width = (int)(150 * dpiScale);
-            listView1.Columns[1].Width = (int)(50 * dpiScale);
-            listView1.Columns[2].Width = (int)(80 * dpiScale);
-            listView1.Columns[3].Width = (int)(60 * dpiScale);
-            listView1.Columns[4].Width = 0;
-            listView1.Columns[5].Width = (int)(60 * dpiScale);
-            listView1.Columns[6].Width = 0;
+            listView1.Columns[0].Width = (int)(150 * dpiScale); // Name
+            listView1.Columns[1].Width = (int)(50 * dpiScale); // Version
+            listView1.Columns[2].Width = (int)(80 * dpiScale); // OS
+            listView1.Columns[3].Width = (int)(60 * dpiScale); // Status
+            listView1.Columns[4].Width = 0; // udid
+            listView1.Columns[5].Width = (int)(60 * dpiScale); // Connection
+            listView1.Columns[6].Width = 0; // IP address
+            listView1.Columns[7].Width = 0; // Model
         }
 
         private void SetWebViewSizes(Size size)
@@ -524,7 +508,7 @@ namespace Appium_Wizard
                     selectedDeviceVersion = selectedItem.SubItems[1].Text;
                     selectedOS = selectedItem.SubItems[2].Text;
                     selectedDeviceStatus = selectedItem.SubItems[3].Text;
-                    selectedUDID = getDeviceUdidByName(selectedDeviceName);
+                    selectedUDID = selectedItem.SubItems[4].Text; // from the row, as device names need not be unique
                     selectedDeviceConnection = selectedItem.SubItems[5].Text;
                     selectedDeviceIP = selectedItem.SubItems.Count > 6 ? selectedItem.SubItems[6].Text : string.Empty;
                     selectedDeviceModel = selectedItem.SubItems.Count > 7 ? selectedItem.SubItems[7].Text : string.Empty;
@@ -786,6 +770,7 @@ namespace Appium_Wizard
                 string status = string.Empty;
                 if (devicesList != null)
                 {
+                    string? previouslySelectedUDID = listView1.SelectedItems.Count > 0 ? listView1.SelectedItems[0].SubItems[4].Text : null;
                     listView1.Items.Clear();
                     foreach (var device in devicesList)
                     {
@@ -820,6 +805,17 @@ namespace Appium_Wizard
                             DeviceInfo.Add(device["UDID"], Tuple.Create(device["Name"], device["OS"]));
                         }
                     }
+                    // Select the same device again, which also updates the buttons for its new status.
+                    foreach (ListViewItem item in listView1.Items)
+                    {
+                        if (item.SubItems[4].Text == previouslySelectedUDID)
+                        {
+                            item.Selected = true;
+                            item.Focused = true;
+                            item.EnsureVisible();
+                            break;
+                        }
+                    }
                 }
             }
             catch (Exception e)
@@ -849,19 +845,6 @@ namespace Appium_Wizard
                 }
             }
             return isDeviceAvailable;
-        }
-
-        public string getDeviceUdidByName(string name)
-        {
-            var devicesList = Database.QueryDataFromDevicesTable();
-            foreach (var dictionary in devicesList)
-            {
-                if (dictionary["Name"].Equals(name))
-                {
-                    return dictionary["UDID"];
-                }
-            }
-            return "";
         }
 
         private void DeleteDevice_Click(object sender, EventArgs e)
@@ -3116,11 +3099,7 @@ namespace Appium_Wizard
                     Screen currentScreen = Screen.FromControl(this);
                     Rectangle workingArea = currentScreen.WorkingArea;
 
-                    int baseListViewWidth = 405;
-                    int listViewWidth = (int)(baseListViewWidth * dpiX);
-                    int totalColumnWidth = (int)((150 + 50 + 80 + 60 + 60) * dpiX);
-
-                    listView1.Width = Math.Max(listViewWidth, totalColumnWidth);
+                    listView1.Width = (int)(DeviceListBaseWidth * dpiX);
                     SetListViewColumnWidths(dpiX);
 
                     // Calculate ideal form size absolutely based on screen working area and DPI

@@ -1805,7 +1805,7 @@ namespace Appium_Wizard
         }
 
         // true = session is running, false = server says it is gone, null = could not tell (server unreachable, timeout).
-        private static async Task<bool?> IsAppiumSessionAlive(int port, string sessionId)
+        public static async Task<bool?> IsAppiumSessionAlive(int port, string sessionId)
         {
             try
             {

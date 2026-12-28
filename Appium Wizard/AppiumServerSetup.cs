@@ -191,6 +191,7 @@ namespace Appium_Wizard
         // Newest Appium session per device (udid -> session id + the port of the Appium server hosting it).
         // Only the newest session of a device can work, since a new session restarts the on-device driver server.
         public static ConcurrentDictionary<string, (string SessionId, int Port)> latestSessionByUdid = new ConcurrentDictionary<string, (string SessionId, int Port)>();
+        public static ConcurrentDictionary<string, DateTime> sessionStartTimes = new ConcurrentDictionary<string, DateTime>();
         // Per-serverNumber state, since a single AppiumServerSetup instance's OutputDataReceived
         // handler can be invoked concurrently for multiple devices/processes.
         private static readonly ConcurrentDictionary<int, string> deviceUDIDByServer = new ConcurrentDictionary<int, string>();
@@ -336,6 +337,7 @@ namespace Appium_Wizard
                                 {
                                     latestSessionByUdid[currentUDID] = (currentSessionId, serverInfo.Item1);
                                 }
+                                sessionStartTimes[currentSessionId] = DateTime.UtcNow;
                                 if (MainScreen.udidProxyPort.ContainsKey(deviceUDID))
                                 {
                                     MainScreen.udidProxyPort[currentUDID] = webDriverAgentProxyPort;
@@ -343,6 +345,21 @@ namespace Appium_Wizard
                                 else
                                 {
                                     MainScreen.udidProxyPort.Add(deviceUDID, webDriverAgentProxyPort);
+                                }
+                            }
+                        }
+                        //------------------------
+                        // Logged for deleted as well as timed out sessions.
+                        if (data.Contains("from our master session list"))
+                        {
+                            Match removed = Regex.Match(data, @"Removing session '?([\w-]+)'? from our master session list");
+                            if (removed.Success)
+                            {
+                                string removedId = removed.Groups[1].Value;
+                                sessionStartTimes.TryRemove(removedId, out _);
+                                foreach (var entry in latestSessionByUdid.Where(entry => entry.Value.SessionId == removedId).ToArray())
+                                {
+                                    latestSessionByUdid.TryRemove(entry);
                                 }
                             }
                         }

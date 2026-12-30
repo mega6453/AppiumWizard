@@ -33,7 +33,7 @@
 ## IPA Signing Fails or Unable to install WebDriverAgentRunner error while opening device?
 * Check if the `zsign.exe` file exists in the following path:
   ```
-  C:\Users\{username}\AppData\Local\Programs\Appium Wizard\Resources\iOS
+  C:\Users\{username}\AppData\Local\Programs\Appium Wizard\Resources\Executables\iOS
   ```
 * If it does not exist, Windows Defender or your Antivirus has deleted `zsign.exe` 
   which is required for signing IPA files.
@@ -41,7 +41,7 @@
   [Download zsign.exe](https://github.com/mega6453/AppiumWizard/blob/main/Appium%20Wizard/Resources/Executables/iOS/zsign.exe)
 * Copy the downloaded `zsign.exe` to:
   ```
-  C:\Users\{username}\AppData\Local\Programs\Appium Wizard\Resources\iOS
+  C:\Users\{username}\AppData\Local\Programs\Appium Wizard\Resources\Executables\iOS
   ```
 * Add the folder to your **Windows Defender / Antivirus Exclusion List** 
   to prevent it from being deleted again.

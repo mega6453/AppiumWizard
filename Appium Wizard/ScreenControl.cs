@@ -1654,36 +1654,43 @@ namespace Appium_Wizard
         private void copyProxyPortToolStripMenuItem_Click(object sender, EventArgs e)
         {
             Clipboard.SetText(proxyPort.ToString());
+            ToastMessage.Display(this, "Proxy port copied to clipboard");
         }
 
         private void copyScreenPortToolStripMenuItem_Click(object sender, EventArgs e)
         {
             Clipboard.SetText(screenPort.ToString());
+            ToastMessage.Display(this, "Screen port copied to clipboard");
         }
 
         private void copySessionIDToolStripMenuItem_Click(object sender, EventArgs e)
         {
             Clipboard.SetText(sessionId);
+            ToastMessage.Display(this, "Session ID copied to clipboard");
         }
 
         private void copySessionURLToolStripMenuItem_Click(object sender, EventArgs e)
         {
             Clipboard.SetText(sessionURL);
+            ToastMessage.Display(this, "Session URL copied to clipboard");
         }
 
         private void copySerialNumberToolStripMenuItem_Click(object sender, EventArgs e)
         {
             Clipboard.SetText(deviceSerialNumber);
+            ToastMessage.Display(this, "Serial number copied to clipboard");
         }
 
         private void copyModelNumberToolStripMenuItem_Click(object sender, EventArgs e)
         {
             Clipboard.SetText(deviceModel);
+            ToastMessage.Display(this, "Model number copied to clipboard");
         }
 
         private void copyOSVersionToolStripMenuItem_Click(object sender, EventArgs e)
         {
             Clipboard.SetText(OSType + " " + OSVersion);
+            ToastMessage.Display(this, "OS version copied to clipboard");
         }
 
         private void copyAllInfoToolStripMenuItem_Click(object sender, EventArgs e)
@@ -1696,11 +1703,13 @@ namespace Appium_Wizard
             string udid = "UDID - " + this.udid;
             string deviceDetails = deviceName + "\n" + deviceOS + "\n" + deviceOSVersion + "\n" + deviceModel + "\n" + deviceSerialNumber + "\n" + udid;
             Clipboard.SetText(deviceDetails);
+            ToastMessage.Display(this, "Device details copied to clipboard");
         }
 
         private void copyUDIDToolStripMenuItem_Click(object sender, EventArgs e)
         {
             Clipboard.SetText(this.udid);
+            ToastMessage.Display(this, "UDID copied to clipboard");
         }
 
         private void ScreenWebView_KeyDown(object sender, KeyEventArgs e)
@@ -2106,6 +2115,10 @@ namespace Appium_Wizard
             {
                 _ = screenRecorder.StopAsync();
             }
+            else
+            {
+                ToastMessage.Display(this, "Screen recording started");
+            }
             ShowRecordingResult(screenRecorder);
         }
 
@@ -2143,14 +2156,20 @@ namespace Appium_Wizard
             {
                 MessageBox.Show("Screen recording failed. No video was saved.", "Record Screen", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
-            else if (MainScreen.ScreenRecordingNotification)
+            else
             {
-                Common.ShowNotification("Record Screen", "Screen Recording saved in Downloads folder.");
+                // This window may already be closed, in which case the toast goes to the bottom of the screen.
+                ToastMessage.Display(IsDisposed ? null : this, "Screen recording saved in Downloads folder");
+                if (MainScreen.ScreenRecordingNotification)
+                {
+                    Common.ShowNotification("Record Screen", "Screen Recording saved in Downloads folder.");
+                }
             }
         }
 
         private async void TakeScreenshotToolStripSplitButton1_ButtonClick(object sender, EventArgs e)
         {
+            ToastMessage.Display(this, "Taking screenshot...");
             string downloadPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
             string timestamp = DateTime.Now.ToString("dd-MMM-yyyy_hh.mmtt");
             string filePath = Path.Combine(downloadPath, $"Screenshot_{deviceName}_{timestamp}.png");
@@ -2186,7 +2205,13 @@ namespace Appium_Wizard
                 }
                 GoogleAnalytics.SendEvent("iOS_TakeScreenshot_ScreenControl");
             }
-            if (MainScreen.ScreenshotNotification)
+            // The capture methods don't throw on every failure, so check that the file was really written.
+            var screenshot = new FileInfo(filePath);
+            bool isSaved = screenshot.Exists && screenshot.Length > 0;
+            ToastMessage.Display(IsDisposed ? null : this, isSaved
+                ? "Screenshot saved in Downloads folder"
+                : "Screenshot could not be saved");
+            if (isSaved && MainScreen.ScreenshotNotification)
             {
                 Common.ShowNotification("Take Screenshot", "Screenshot saved in Downloads folder.");
             }

@@ -1515,6 +1515,7 @@ namespace Appium_Wizard
             {
                 string udid = listView1.SelectedItems[0].SubItems[4].Text;
                 Clipboard.SetText(udid);
+                ToastMessage.Display(this, "UDID copied to clipboard");
                 GoogleAnalytics.SendEvent("Copy_UDID");
             }
         }
@@ -1963,6 +1964,7 @@ namespace Appium_Wizard
         private void capabilityCopyButton_Click(object sender, EventArgs e)
         {
             Clipboard.SetText(selectedDeviceCapability);
+            ToastMessage.Display(this, "Capability copied to clipboard");
             capabilityCopyButton.BackgroundImage = Properties.Resources.tick;
             timer1.Start();
             GoogleAnalytics.SendEvent("Copy_Capability");
@@ -2488,6 +2490,7 @@ namespace Appium_Wizard
             string udid = "UDID - " + selectedUDID;
             string deviceDetails = deviceName + "\n" + deviceOS + "\n" + deviceOSVersion + "\n" + deviceModel + "\n" + udid;
             Clipboard.SetText(deviceDetails);
+            ToastMessage.Display(this, "Device details copied to clipboard");
             GoogleAnalytics.SendEvent("copyDeviceDetailsToolStripMenuItem_Click");
         }
 

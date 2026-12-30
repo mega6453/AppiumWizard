@@ -20,7 +20,7 @@ namespace Appium_Wizard
                 var result = MessageBox.Show("zsign could not be accessed (it may have been removed by antivirus). Would you like to open the Troubleshooting Guide?", "zsign Not Available", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
                 if (result == DialogResult.Yes)
                 {
-                    Process.Start(new ProcessStartInfo("https://github.com/mega6453/AppiumWizard/blob/master/TROUBLESHOOTINGGUIDE.md") { UseShellExecute = true });
+                    Process.Start(new ProcessStartInfo("https://github.com/mega6453/AppiumWizard/blob/main/TROUBLESHOOTINGGUIDE.md") { UseShellExecute = true });
                 }
                 Close();
                 return;

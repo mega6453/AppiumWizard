@@ -28,8 +28,8 @@ namespace Appium_Wizard
             }
             catch (Exception)
             {
-                LicenseRichTextBox.Text = "https://github.com/mega6453/AppiumWizard/blob/master/LICENSE";
-                ThanksToRichTextBox.Text = "https://github.com/mega6453/AppiumWizard/blob/master/README.md#thanks-to";
+                LicenseRichTextBox.Text = "https://github.com/mega6453/AppiumWizard/blob/main/LICENSE";
+                ThanksToRichTextBox.Text = "https://github.com/mega6453/AppiumWizard/blob/main/README.md#thanks-to";
             }
         }
 
@@ -60,6 +60,25 @@ namespace Appium_Wizard
             }
             GoogleAnalytics.SendEvent(eventName);
         }
+
+        private void RichTextBox_LinkClicked(object? sender, LinkClickedEventArgs e)
+        {
+            if (string.IsNullOrEmpty(e.LinkText)) return;
+            try
+            {
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName = e.LinkText,
+                    UseShellExecute = true
+                });
+                Logger.Info("About_Text_Link_Clicked process started : " + e.LinkText);
+            }
+            catch (Exception exception)
+            {
+                GoogleAnalytics.SendExceptionEvent("About_Text_Link_Clicked", exception.Message);
+                Logger.Error(exception, "About_Text_Link_Clicked exception");
+            }
+        }
     }
 
     public class AboutText
@@ -87,7 +106,7 @@ namespace Appium_Wizard
 
         public static async Task<string> GetIconsContent()
         {
-            string url = "https://raw.githubusercontent.com/mega6453/AppiumWizard/refs/heads/master/ICONS.md";
+            string url = "https://raw.githubusercontent.com/mega6453/AppiumWizard/refs/heads/main/ICONS.md";
             using (HttpClient client = new HttpClient())
             {
                 try
@@ -99,7 +118,7 @@ namespace Appium_Wizard
                 }
                 catch (HttpRequestException)
                 {
-                    return "https://github.com/mega6453/AppiumWizard/blob/master/ICONS.md";
+                    return "https://github.com/mega6453/AppiumWizard/blob/main/ICONS.md";
                 }
             }
         }
@@ -115,7 +134,7 @@ namespace Appium_Wizard
 
             if (thanksToSection.Contains("Section not found"))
             {
-                return "https://github.com/mega6453/AppiumWizard/blob/master/README.md#thanks-to";
+                return "https://github.com/mega6453/AppiumWizard/blob/main/README.md#thanks-to";
             }
 
             if (iconsContent.StartsWith("https://"))
@@ -143,7 +162,7 @@ namespace Appium_Wizard
 
         public static async Task<string> GetLicenseText()
         {
-            string url = "https://raw.githubusercontent.com/mega6453/AppiumWizard/refs/heads/master/LICENSE";
+            string url = "https://raw.githubusercontent.com/mega6453/AppiumWizard/refs/heads/main/LICENSE";
             using (HttpClient client = new HttpClient())
             {
                 try
@@ -162,7 +181,7 @@ namespace Appium_Wizard
 
         public static async Task<string> GetThirdPartyLicenseText()
         {
-            string url = "https://raw.githubusercontent.com/mega6453/AppiumWizard/refs/heads/master/THIRD_PARTY_LICENSES.md";
+            string url = "https://raw.githubusercontent.com/mega6453/AppiumWizard/refs/heads/main/THIRD_PARTY_LICENSES.md";
             using (HttpClient client = new HttpClient())
             {
                 try

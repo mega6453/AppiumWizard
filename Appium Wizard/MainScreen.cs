@@ -1474,7 +1474,7 @@ namespace Appium_Wizard
             {
                 ProcessStartInfo psInfo = new ProcessStartInfo
                 {
-                    FileName = "https://github.com/mega6453/AppiumWizard/blob/master/TROUBLESHOOTINGGUIDE.md",
+                    FileName = "https://github.com/mega6453/AppiumWizard/blob/main/TROUBLESHOOTINGGUIDE.md",
                     UseShellExecute = true
                 };
                 Process.Start(psInfo);
@@ -2945,7 +2945,7 @@ namespace Appium_Wizard
             {
                 ProcessStartInfo psInfo = new ProcessStartInfo
                 {
-                    FileName = "https://github.com/mega6453/AppiumWizard/blob/master/CHANGELOG.md",
+                    FileName = "https://github.com/mega6453/AppiumWizard/blob/main/CHANGELOG.md",
                     UseShellExecute = true
                 };
                 Process.Start(psInfo);
@@ -2963,7 +2963,7 @@ namespace Appium_Wizard
             {
                 ProcessStartInfo psInfo = new ProcessStartInfo
                 {
-                    FileName = "https://github.com/mega6453/AppiumWizard/blob/master/README.md",
+                    FileName = "https://github.com/mega6453/AppiumWizard/blob/main/README.md",
                     UseShellExecute = true
                 };
                 Process.Start(psInfo);

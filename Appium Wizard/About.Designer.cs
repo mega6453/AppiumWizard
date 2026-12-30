@@ -89,9 +89,10 @@
             ThanksToRichTextBox.Location = new Point(0, 0);
             ThanksToRichTextBox.Name = "ThanksToRichTextBox";
             ThanksToRichTextBox.ReadOnly = true;
+            ThanksToRichTextBox.LinkClicked += RichTextBox_LinkClicked;
             ThanksToRichTextBox.Size = new Size(388, 113);
             ThanksToRichTextBox.TabIndex = 0;
-            ThanksToRichTextBox.Text = "https://github.com/mega6453/AppiumWizard/blob/master/README.md#thanks-to";
+            ThanksToRichTextBox.Text = "https://github.com/mega6453/AppiumWizard/blob/main/README.md#thanks-to";
             // 
             // LicenseTabPage
             // 
@@ -109,9 +110,10 @@
             LicenseRichTextBox.Location = new Point(0, 0);
             LicenseRichTextBox.Name = "LicenseRichTextBox";
             LicenseRichTextBox.ReadOnly = true;
+            LicenseRichTextBox.LinkClicked += RichTextBox_LinkClicked;
             LicenseRichTextBox.Size = new Size(392, 113);
             LicenseRichTextBox.TabIndex = 0;
-            LicenseRichTextBox.Text = "https://github.com/mega6453/AppiumWizard/blob/master/LICENSE";
+            LicenseRichTextBox.Text = "https://github.com/mega6453/AppiumWizard/blob/main/LICENSE";
             // 
             // AboutTabPage
             // 
@@ -186,9 +188,10 @@
             ThirdPartyRichTextBox.Location = new Point(0, 0);
             ThirdPartyRichTextBox.Name = "ThirdPartyRichTextBox";
             ThirdPartyRichTextBox.ReadOnly = true;
+            ThirdPartyRichTextBox.LinkClicked += RichTextBox_LinkClicked;
             ThirdPartyRichTextBox.Size = new Size(388, 113);
             ThirdPartyRichTextBox.TabIndex = 1;
-            ThirdPartyRichTextBox.Text = "https://github.com/mega6453/AppiumWizard/blob/master/THIRD_PARTY_LICENSES.md";
+            ThirdPartyRichTextBox.Text = "https://github.com/mega6453/AppiumWizard/blob/main/THIRD_PARTY_LICENSES.md";
             // 
             // About
             // 

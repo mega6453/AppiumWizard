@@ -596,6 +596,43 @@ namespace Appium_Wizard
             return false;
         }
 
+        // The table is created on demand so that databases from earlier versions get it too.
+        private static void EnsureLiveExecutionStatusTable(SQLiteConnection connection)
+        {
+            using (var command = new SQLiteCommand("CREATE TABLE IF NOT EXISTS LiveExecutionStatus (enabled INTEGER NOT NULL);" +
+                "INSERT INTO LiveExecutionStatus (enabled) SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM LiveExecutionStatus);", connection))
+            {
+                command.ExecuteNonQuery();
+            }
+        }
+
+        public static void UpdateDataIntoLiveExecutionStatusTable(bool enabled)
+        {
+            using (var connection = new SQLiteConnection(connectionString))
+            {
+                connection.Open();
+                EnsureLiveExecutionStatusTable(connection);
+                using (var command = new SQLiteCommand("UPDATE LiveExecutionStatus SET enabled = @enabled;", connection))
+                {
+                    command.Parameters.AddWithValue("@enabled", enabled ? 1 : 0);
+                    command.ExecuteNonQuery();
+                }
+            }
+        }
+
+        public static bool QueryDataFromLiveExecutionStatusTable()
+        {
+            using (var connection = new SQLiteConnection(connectionString))
+            {
+                connection.Open();
+                EnsureLiveExecutionStatusTable(connection);
+                using (var command = new SQLiteCommand("SELECT enabled FROM LiveExecutionStatus LIMIT 1;", connection))
+                {
+                    return Convert.ToInt32(command.ExecuteScalar()) != 0;
+                }
+            }
+        }
+
         // Method to insert a single UDID
         public static void InsertUDIDIntoUsePreInstalledWDAList(string udid)
         {

@@ -765,6 +765,17 @@ namespace Appium_Wizard
             }
             GoogleAnalytics.SendEvent("Device_Added_To_List");
         }
+        public static void UpdateDeviceRowColor(ListViewItem item)
+        {
+            Color color = item.SubItems[3].Text == "Offline" ? SystemColors.GrayText : SystemColors.WindowText;
+            // Colour each column itself, as the item colour alone only greys out the name.
+            item.UseItemStyleForSubItems = false;
+            foreach (ListViewItem.ListViewSubItem subItem in item.SubItems)
+            {
+                subItem.ForeColor = color;
+            }
+        }
+
         public void RefreshDeviceListView()
         {
             try
@@ -802,7 +813,7 @@ namespace Appium_Wizard
                             }
                         }
                         string[] item1 = { device["Name"], device["Version"], device["OS"], status, device["UDID"], device["Connection"], device["IPAddress"], device["Model"] };
-                        listView1.Items.Add(new ListViewItem(item1));
+                        UpdateDeviceRowColor(listView1.Items.Add(new ListViewItem(item1)));
                         if (!DeviceInfo.ContainsKey(device["UDID"]))
                         {
                             DeviceInfo.Add(device["UDID"], Tuple.Create(device["Name"], device["OS"]));

@@ -280,6 +280,7 @@ namespace Appium_Wizard
                                         Database.UpdateDataInDevicesTable(udid, "Connection", "");
                                     }
                                 }
+                                MainScreen.UpdateDeviceRowColor(item);
                                 //if (ScreenControl.webview2.ContainsKey(udid))
                                 //{
                                 //    var control = ScreenControl.udidScreenControl[udid];

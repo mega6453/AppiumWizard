@@ -912,7 +912,7 @@ namespace Appium_Wizard
                     }
                     DeleteDevice.Enabled = false;
                     Open.Enabled = false;
-                    MessageBox.Show(selectedDeviceName + " removed successfully.", "Delete Device", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    ToastMessage.Display(this, selectedDeviceName + " removed successfully.");
                     GoogleAnalytics.SendEvent("Device_Deleted");
                 }
                 else
@@ -1754,6 +1754,8 @@ namespace Appium_Wizard
             saveFileDialog.Filter = "PNG Files (*.png)|*.png";
             saveFileDialog.Title = "Save PNG File";
             saveFileDialog.ShowDialog();
+            // Remembered so that an old file being overwritten isn't mistaken for a new screenshot.
+            DateTime previousWriteTime = File.Exists(saveFileDialog.FileName) ? File.GetLastWriteTimeUtc(saveFileDialog.FileName) : DateTime.MinValue;
 
             if (selectedOS.Equals("Android"))
             {
@@ -1785,6 +1787,7 @@ namespace Appium_Wizard
                         MessageBox.Show("Failed to Take Screenshot", "Take Screenshot", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     }
                     commonProgress.Close();
+                    ShowScreenshotSavedToast(filePath, previousWriteTime);
                     GoogleAnalytics.SendEvent("Android_TakeScreenshot");
                 }
             }
@@ -1811,8 +1814,23 @@ namespace Appium_Wizard
                         commonProgress.Close();
                         MessageBox.Show("Failed to Take Screenshot", "Take Screenshot", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     }
+                    ShowScreenshotSavedToast(saveFileDialog.FileName, previousWriteTime);
                     GoogleAnalytics.SendEvent("iOS_TakeScreenshot");
                 }
+            }
+        }
+
+        // The capture methods don't throw on every failure, so check that the file was really written.
+        private void ShowScreenshotSavedToast(string filePath, DateTime previousWriteTime)
+        {
+            var screenshot = new FileInfo(filePath);
+            if (screenshot.Exists && screenshot.Length > 0 && screenshot.LastWriteTimeUtc != previousWriteTime)
+            {
+                ToastMessage.Display(this, "Screenshot saved as " + screenshot.Name);
+            }
+            else
+            {
+                ToastMessage.Display(this, "Screenshot could not be saved");
             }
         }
 

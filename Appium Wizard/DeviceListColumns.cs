@@ -1,4 +1,5 @@
-﻿using System.Reflection;
+﻿using System.Drawing.Imaging;
+using System.Reflection;
 
 namespace Appium_Wizard
 {
@@ -35,9 +36,10 @@ namespace Appium_Wizard
                     }
                     return;
                 }
+                bool offline = e.Item.SubItems[statusColumn].Text == "Offline";
                 int textLeft = e.ColumnIndex == statusColumn
                     ? DrawStatusDot(e, scale)
-                    : DrawPicture(e, scale, e.SubItem.Text == "Android" ? androidLogo : appleLogo, (int)(4 * scale));
+                    : DrawPicture(e, scale, e.SubItem.Text == "Android" ? androidLogo : appleLogo, (int)(4 * scale), offline);
                 var textBounds = Rectangle.FromLTRB(textLeft + (int)(3 * scale), e.Bounds.Top, e.Bounds.Right, e.Bounds.Bottom);
                 TextRenderer.DrawText(e.Graphics, e.SubItem.Text, listView.Font, textBounds, textColor,
                     TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
@@ -48,7 +50,7 @@ namespace Appium_Wizard
         private static Color DrawBackground(ListView listView, DrawListViewSubItemEventArgs e)
         {
             Color background = listView.BackColor;
-            Color foreground = listView.ForeColor;
+            Color foreground = e.SubItem!.ForeColor;
             if (e.Item!.Selected)
             {
                 background = listView.Focused ? SystemColors.Highlight : SystemColors.Control;
@@ -58,6 +60,16 @@ namespace Appium_Wizard
             e.Graphics.FillRectangle(brush, e.Bounds);
             return foreground;
         }
+
+        // Turns a picture grey and half transparent, for the logo of an offline device.
+        private static readonly ColorMatrix FadedGrey = new ColorMatrix(new[]
+        {
+            new[] { 0.3f, 0.3f, 0.3f, 0f, 0f },
+            new[] { 0.59f, 0.59f, 0.59f, 0f, 0f },
+            new[] { 0.11f, 0.11f, 0.11f, 0f, 0f },
+            new[] { 0f, 0f, 0f, 0.5f, 0f },
+            new[] { 0f, 0f, 0f, 0f, 1f }
+        });
 
         // Returns the right edge of what was drawn.
         private static int DrawStatusDot(DrawListViewSubItemEventArgs e, float scale)
@@ -77,13 +89,20 @@ namespace Appium_Wizard
         private static int PictureSize(DrawListViewSubItemEventArgs e, float scale) => Math.Min((int)(14 * scale), e.Bounds.Height - 2);
 
         // Returns the right edge of what was drawn.
-        private static int DrawPicture(DrawListViewSubItemEventArgs e, float scale, Image picture, int offset)
+        private static int DrawPicture(DrawListViewSubItemEventArgs e, float scale, Image picture, int offset, bool faded = false)
         {
             int size = PictureSize(e, scale);
             var bounds = new Rectangle(e.Bounds.Left + offset, e.Bounds.Top + (e.Bounds.Height - size) / 2, size, size);
             var interpolation = e.Graphics.InterpolationMode;
             e.Graphics.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
-            e.Graphics.DrawImage(picture, bounds);
+            using (var attributes = new ImageAttributes())
+            {
+                if (faded)
+                {
+                    attributes.SetColorMatrix(FadedGrey);
+                }
+                e.Graphics.DrawImage(picture, bounds, 0, 0, picture.Width, picture.Height, GraphicsUnit.Pixel, attributes);
+            }
             e.Graphics.InterpolationMode = interpolation;
             return bounds.Right;
         }

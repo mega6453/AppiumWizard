@@ -100,33 +100,42 @@ namespace Appium_Wizard
             CommonProgress commonProgress = new CommonProgress();
             commonProgress.Owner = this;
             commonProgress.Show();
-            commonProgress.UpdateStepLabel("Launch App", "Please wait while launching app : " + selectedPackageName);
+            string packageName = selectedPackageName;
+            commonProgress.UpdateStepLabel("Launch App", "Please wait while launching app : " + packageName);
+            bool launchFailed = false;
             await Task.Run(() =>
             {
                 if (os.Equals("Android"))
                 {
-                    string activityName = AndroidMethods.GetInstance().GetAppActivity(udid, selectedPackageName);
+                    string activityName = AndroidMethods.GetInstance().GetAppActivity(udid, packageName);
                     AndroidMethods.GetInstance().LaunchApp(udid, activityName);
                     GoogleAnalytics.SendEvent("Android_App_Launched");
                 }
                 else
                 {
-                    var output = iOSMethods.GetInstance().LaunchApp(udid, selectedPackageName);
+                    var output = iOSMethods.GetInstance().LaunchApp(udid, packageName);
                     if (output.Contains("profile has not been explicitly trusted by the user"))
                     {
-                        MessageBox.Show("Unable to launch " + selectedPackageName + " because it has an invalid code signature, inadequate entitlements or its profile has not been explicitly trusted by the user.\n\nTo trust a profile on the device, go to Settings-> General-> VPN & Device Management-> Select Profile-> Trust.", "Launch Failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        launchFailed = true;
+                        MessageBox.Show("Unable to launch " + packageName+ " because it has an invalid code signature, inadequate entitlements or its profile has not been explicitly trusted by the user.\n\nTo trust a profile on the device, go to Settings-> General-> VPN & Device Management-> Select Profile-> Trust.", "Launch Failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
                         GoogleAnalytics.SendEvent("Launch_iOS_App_Profile_Not_Trusted");
                     }
                     GoogleAnalytics.SendEvent("iOS_App_Launched");
                 }
             });
             commonProgress.Close();
+            if (!launchFailed)
+            {
+                ToastMessage.Display(this, "Launched " + packageName);
+            }
         }
 
         private async void UninstallButton_Click(object sender, EventArgs e)
         {
             CommonProgress commonProgress = new CommonProgress();
             commonProgress.Owner = this;
+            string packageName = selectedPackageName;
+            bool uninstallRequested = false;
             if (os.Equals("Android"))
             {
                 var result = MessageBox.Show("Are you sure you want to uninstall " + selectedPackageName + " from " + deviceName + "?", "Uninstall App", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
@@ -139,6 +148,7 @@ namespace Appium_Wizard
                         AndroidMethods.GetInstance().UnInstallApp(udid, selectedPackageName);
                     });
                     GoogleAnalytics.SendEvent("Android_App_Uninstalled");
+                    uninstallRequested = true;
                 }
             }
             else
@@ -153,6 +163,7 @@ namespace Appium_Wizard
                         iOSMethods.GetInstance().UninstallApp(udid, selectedPackageName);
                     });
                     GoogleAnalytics.SendEvent("iOS_App_Uninstalled");
+                    uninstallRequested = true;
                 }
             }
             GetListOfAppsAndUpdateListView();
@@ -161,12 +172,21 @@ namespace Appium_Wizard
             LaunchButton.Enabled = false;
             KillAppButton.Enabled = false;
             commonProgress.Close();
+            if (uninstallRequested)
+            {
+                // The uninstall commands report no result, so check the refreshed list.
+                ToastMessage.Display(this, packageNames.Contains(packageName)
+                    ? "Failed to uninstall " + packageName
+                    : "Uninstalled " + packageName);
+            }
         }
 
         private async void KillAppButton_Click(object sender, EventArgs e)
         {
             CommonProgress commonProgress = new CommonProgress();
             commonProgress.Owner = this;
+            string packageName = selectedPackageName;
+            bool killRequested = false;
             if (os.Equals("Android"))
             {
                 var result = MessageBox.Show("Are you sure you want to kill " + selectedPackageName + " in " + deviceName + "?", "Kill App", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
@@ -179,6 +199,7 @@ namespace Appium_Wizard
                         AndroidMethods.GetInstance().KillApp(udid, selectedPackageName);
                     });
                     GoogleAnalytics.SendEvent("Android_App_Killed");
+                    killRequested = true;
                 }
             }
             else
@@ -193,9 +214,14 @@ namespace Appium_Wizard
                         iOSMethods.GetInstance().KillApp(udid, selectedPackageName);
                     });
                     GoogleAnalytics.SendEvent("iOS_App_Killed");
+                    killRequested = true;
                 }
             }
             commonProgress.Close();
+            if (killRequested)
+            {
+                ToastMessage.Display(this, "Killed " + packageName);
+            }
         }
 
         private void InstalledAppsList_Shown(object sender, EventArgs e)
@@ -219,8 +245,11 @@ namespace Appium_Wizard
             var result = MessageBox.Show("Are you sure you want to clear data for " + selectedPackageName + " from " + deviceName + "?", "Clear App Data", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
             if (result == DialogResult.Yes)
             {
-                AndroidMethods.GetInstance().ClearAppData(udid, selectedPackageName);
+                bool cleared = AndroidMethods.GetInstance().ClearAppData(udid, selectedPackageName);
                 GoogleAnalytics.SendEvent("Android_Clear_App_Data");
+                ToastMessage.Display(this, cleared
+                    ? "Cleared data for " + selectedPackageName
+                    : "Failed to clear data for " + selectedPackageName);
             }
         }
 

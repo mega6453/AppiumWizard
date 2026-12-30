@@ -70,7 +70,6 @@ namespace Appium_Wizard
                     IPAddress = value;
                 }
             }
-            Hide();
             Database.InsertDataIntoDevicesTable(DeviceName.Replace("'", "''"), OSType, OSVersion, Model, "Online", udid, Width, Height, Connection, IPAddress);
             mainScreen.addToList(DeviceName, OSVersion, udid, OSType, Model, "Online", Connection, IPAddress);
 

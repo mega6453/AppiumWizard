@@ -70,7 +70,8 @@ namespace Appium_Wizard
             InitializeMemoryCleanupTimer();
             RefreshDeviceListView();
             this.Text = "Appium Wizard " + VersionInfo.VersionNumber;
-            DeviceStatusColumn.Attach(listView1, 3);
+            DeviceListColumns.Attach(listView1, 2, 3, 5,
+                Properties.Resources.apple, Properties.Resources.android, Properties.Resources.usb, Properties.Resources.wifi);
             USBWatcher usb = new USBWatcher(listView1);
             usb.Start();
             labelStartPosition = this.Width - label1.Width;

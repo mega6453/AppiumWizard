@@ -63,10 +63,10 @@
             // 
             // ServerArgsRichTextBox
             // 
-            ServerArgsRichTextBox.Location = new Point(10, 115);
+            ServerArgsRichTextBox.Location = new Point(10, 86);
             ServerArgsRichTextBox.Margin = new Padding(2);
             ServerArgsRichTextBox.Name = "ServerArgsRichTextBox";
-            ServerArgsRichTextBox.Size = new Size(719, 45);
+            ServerArgsRichTextBox.Size = new Size(719, 66);
             ServerArgsRichTextBox.TabIndex = 1;
             ServerArgsRichTextBox.Text = "";
             ServerArgsRichTextBox.TextChanged += ServerArgs_TextChanged;
@@ -116,7 +116,7 @@
             // label6
             // 
             label6.AutoSize = true;
-            label6.Location = new Point(10, 99);
+            label6.Location = new Point(10, 70);
             label6.Margin = new Padding(2, 0, 2, 0);
             label6.Name = "label6";
             label6.Size = new Size(69, 15);
@@ -137,7 +137,7 @@
             // 
             ServerArgsLink.AutoSize = true;
             ServerArgsLink.Font = new Font("Segoe UI", 9F, FontStyle.Italic);
-            ServerArgsLink.Location = new Point(90, 99);
+            ServerArgsLink.Location = new Point(90, 70);
             ServerArgsLink.Margin = new Padding(2, 0, 2, 0);
             ServerArgsLink.Name = "ServerArgsLink";
             ServerArgsLink.Size = new Size(60, 15);
@@ -201,9 +201,9 @@
             label5.Location = new Point(8, 5);
             label5.Margin = new Padding(2, 0, 2, 0);
             label5.Name = "label5";
-            label5.Size = new Size(658, 30);
+            label5.Size = new Size(593, 30);
             label5.TabIndex = 7;
-            label5.Text = "NOTE : THERE IS NO VALIDATION DONE ON THE GIVEN COMMAND, SO MAKE SURE YOU ARE ENTERING VALID ARGS.\r\nWHILE STARTING THE SERVER, IF IT FAILS THEN FIX THE COMMAND.";
+            label5.Text = "NOTE : ONLY THE JSON FORMAT OF DEFAULT CAPABILITIES IS CHECKED, SO MAKE SURE YOUR ARGS AND\r\nCAPABILITIES ARE VALID. IF THE SERVER FAILS TO START, FIX THEM AND TRY AGAIN.";
             // 
             // contextMenuStrip1
             // 
@@ -254,7 +254,7 @@
             groupBox1.Controls.Add(debugRadioButton);
             groupBox1.Controls.Add(infoRadioButton);
             groupBox1.Controls.Add(errorRadioButton);
-            groupBox1.Location = new Point(10, 44);
+            groupBox1.Location = new Point(550, 26);
             groupBox1.Name = "groupBox1";
             groupBox1.Size = new Size(177, 38);
             groupBox1.TabIndex = 19;
@@ -297,15 +297,6 @@
             errorRadioButton.UseVisualStyleBackColor = true;
             errorRadioButton.CheckedChanged += errorRadioButton_CheckedChanged;
             // 
-            // serverArgsDropDownButton
-            // 
-            serverArgsDropDownButton.Location = new Point(165, 90);
-            serverArgsDropDownButton.Name = "serverArgsDropDownButton";
-            serverArgsDropDownButton.Size = new Size(150, 23);
-            serverArgsDropDownButton.TabIndex = 23;
-            serverArgsDropDownButton.Text = "Server Args (0) ▼";
-            serverArgsDropDownButton.UseVisualStyleBackColor = true;
-            // 
             // capabilitiesDropDownButton
             // 
             capabilitiesDropDownButton.Location = new Point(195, 165);
@@ -314,6 +305,15 @@
             capabilitiesDropDownButton.TabIndex = 24;
             capabilitiesDropDownButton.Text = "Capabilities (0) ▼";
             capabilitiesDropDownButton.UseVisualStyleBackColor = true;
+            // 
+            // serverArgsDropDownButton
+            // 
+            serverArgsDropDownButton.Location = new Point(165, 61);
+            serverArgsDropDownButton.Name = "serverArgsDropDownButton";
+            serverArgsDropDownButton.Size = new Size(150, 23);
+            serverArgsDropDownButton.TabIndex = 23;
+            serverArgsDropDownButton.Text = "Server Args (0) ▼";
+            serverArgsDropDownButton.UseVisualStyleBackColor = true;
             // 
             // capabilitiesExampleButton
             // 
@@ -338,7 +338,7 @@
             // 
             serverArgsWarningLabel.AutoEllipsis = true;
             serverArgsWarningLabel.ForeColor = Color.Chocolate;
-            serverArgsWarningLabel.Location = new Point(321, 95);
+            serverArgsWarningLabel.Location = new Point(321, 66);
             serverArgsWarningLabel.Name = "serverArgsWarningLabel";
             serverArgsWarningLabel.Size = new Size(408, 15);
             serverArgsWarningLabel.TabIndex = 27;

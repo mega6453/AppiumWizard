@@ -243,6 +243,7 @@ namespace Appium_Wizard
                 alwaysOnTop = Database.QueryDataFromAlwaysOnTopTable().Equals("Yes");
                 useScrcpy = Database.QueryDataFromAndroidScreenMirroringTable();
                 SetLiveExecutionStatus(Database.QueryDataFromLiveExecutionStatusTable());
+                SetToastMessages(Database.QueryDataFromToastMessagesTable());
                 if (alwaysOnTop)
                 {
                     yesToolStripMenuItem.Image = Resources.check_mark;
@@ -1515,6 +1516,7 @@ namespace Appium_Wizard
             {
                 string udid = listView1.SelectedItems[0].SubItems[4].Text;
                 Clipboard.SetText(udid);
+                ToastMessage.Display(this, "UDID copied to clipboard");
                 GoogleAnalytics.SendEvent("Copy_UDID");
             }
         }
@@ -1963,6 +1965,7 @@ namespace Appium_Wizard
         private void capabilityCopyButton_Click(object sender, EventArgs e)
         {
             Clipboard.SetText(selectedDeviceCapability);
+            ToastMessage.Display(this, "Capability copied to clipboard");
             capabilityCopyButton.BackgroundImage = Properties.Resources.tick;
             timer1.Start();
             GoogleAnalytics.SendEvent("Copy_Capability");
@@ -2419,6 +2422,25 @@ namespace Appium_Wizard
             }
         }
 
+        private void enableToastMessagesToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            SetToastMessages(true);
+            Database.UpdateDataIntoToastMessagesTable(true);
+        }
+
+        private void disableToastMessagesToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            SetToastMessages(false);
+            Database.UpdateDataIntoToastMessagesTable(false);
+        }
+
+        private void SetToastMessages(bool enabled)
+        {
+            ToastMessage.IsEnabled = enabled;
+            enableToolStripMenuItem1.Image = enabled ? Resources.check_mark : null;
+            disableToolStripMenuItem1.Image = enabled ? null : Resources.check_mark;
+        }
+
         private void usePreInstalledWDAToolStripMenuItem_Click(object sender, EventArgs e)
         {
 
@@ -2488,6 +2510,7 @@ namespace Appium_Wizard
             string udid = "UDID - " + selectedUDID;
             string deviceDetails = deviceName + "\n" + deviceOS + "\n" + deviceOSVersion + "\n" + deviceModel + "\n" + udid;
             Clipboard.SetText(deviceDetails);
+            ToastMessage.Display(this, "Device details copied to clipboard");
             GoogleAnalytics.SendEvent("copyDeviceDetailsToolStripMenuItem_Click");
         }
 

@@ -943,6 +943,7 @@ namespace Appium_Wizard
                 string combinedPredicate = string.Join(" and ", predicates);
                 string xpath = $"//*[{combinedPredicate}]";
                 Clipboard.SetText(xpath);
+                ToastMessage.Display(this, "XPath copied to clipboard");
             }
             else
             {
@@ -953,6 +954,7 @@ namespace Appium_Wizard
                 string xpathPredicate = $"@{property}='{value}'";
                 string xpath = $"//*[{xpathPredicate}]";
                 Clipboard.SetText(xpath);
+                ToastMessage.Display(this, "XPath copied to clipboard");
             }
         }
 
@@ -1029,6 +1031,7 @@ namespace Appium_Wizard
             {
                 string uniqueXPath = GenerateUniqueXPath(selectedXmlNode);
                 Clipboard.SetText(uniqueXPath);
+                ToastMessage.Display(this, "XPath copied to clipboard");
             }
         }
 
@@ -1193,6 +1196,7 @@ namespace Appium_Wizard
             }
             string uniqueXPath = GenerateUniqueXPath(clickedElement);
             Clipboard.SetText(uniqueXPath);
+            ToastMessage.Display(this, "XPath copied to clipboard");
         }
 
         private void addUniqueXpathToFilterToolStripMenuItem1_Click(object sender, EventArgs e)
@@ -1305,7 +1309,7 @@ namespace Appium_Wizard
             try
             {
                 Clipboard.SetText(xmlContent);
-                MessageBox.Show("XML copied to clipboard successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                ToastMessage.Display(this, "XML copied to clipboard");
             }
             catch (Exception ex)
             {
@@ -1321,6 +1325,7 @@ namespace Appium_Wizard
                 ListViewItem selectedItem = listView1.SelectedItems[0];
                 string property = selectedItem.Text;
                 Clipboard.SetText(property);
+                ToastMessage.Display(this, "Key copied to clipboard");
             }
         }
 
@@ -1331,6 +1336,7 @@ namespace Appium_Wizard
                 ListViewItem selectedItem = listView1.SelectedItems[0];
                 string value = selectedItem.SubItems[1].Text;
                 Clipboard.SetText(value);
+                ToastMessage.Display(this, "Value copied to clipboard");
             }
         }
 

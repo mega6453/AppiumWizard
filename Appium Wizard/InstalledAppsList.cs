@@ -242,6 +242,7 @@ namespace Appium_Wizard
             {
                 string packageName = listView1.SelectedItems[0].SubItems[0].Text;
                 Clipboard.SetText(packageName);
+                ToastMessage.Display(this, "Package name copied to clipboard");
                 GoogleAnalytics.SendEvent("copyPackageNameToolStripMenuItem_Click");
             }
         }
@@ -259,6 +260,7 @@ namespace Appium_Wizard
                     activityName = AndroidMethods.GetInstance().GetAppActivity(udid, selectedPackageName);
                 });
                 Clipboard.SetText(activityName);
+                ToastMessage.Display(this, "Activity name copied to clipboard");
                 commonProgress.Close();
                 GoogleAnalytics.SendEvent("copyActivityNameToolStripMenuItem_Click");
             }

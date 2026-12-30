@@ -633,6 +633,43 @@ namespace Appium_Wizard
             }
         }
 
+        // The table is created on demand so that databases from earlier versions get it too.
+        private static void EnsureToastMessagesTable(SQLiteConnection connection)
+        {
+            using (var command = new SQLiteCommand("CREATE TABLE IF NOT EXISTS ToastMessages (enabled INTEGER NOT NULL);" +
+                "INSERT INTO ToastMessages (enabled) SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM ToastMessages);", connection))
+            {
+                command.ExecuteNonQuery();
+            }
+        }
+
+        public static void UpdateDataIntoToastMessagesTable(bool enabled)
+        {
+            using (var connection = new SQLiteConnection(connectionString))
+            {
+                connection.Open();
+                EnsureToastMessagesTable(connection);
+                using (var command = new SQLiteCommand("UPDATE ToastMessages SET enabled = @enabled;", connection))
+                {
+                    command.Parameters.AddWithValue("@enabled", enabled ? 1 : 0);
+                    command.ExecuteNonQuery();
+                }
+            }
+        }
+
+        public static bool QueryDataFromToastMessagesTable()
+        {
+            using (var connection = new SQLiteConnection(connectionString))
+            {
+                connection.Open();
+                EnsureToastMessagesTable(connection);
+                using (var command = new SQLiteCommand("SELECT enabled FROM ToastMessages LIMIT 1;", connection))
+                {
+                    return Convert.ToInt32(command.ExecuteScalar()) != 0;
+                }
+            }
+        }
+
         // Method to insert a single UDID
         public static void InsertUDIDIntoUsePreInstalledWDAList(string udid)
         {

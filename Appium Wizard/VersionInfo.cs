@@ -2,7 +2,7 @@
 {
     public static class VersionInfo
     {
-        public const string VersionNumber = "9.3.0";
-        public const string ReleaseNotes = "Open in inspector button added";
+        public const string VersionNumber = "10.0.0";
+        public const string ReleaseNotes = "Multiple features added";
     }
 }

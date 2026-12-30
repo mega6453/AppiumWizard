@@ -54,6 +54,7 @@ Below is the full attribution list as required by the license.
 * <a href="https://www.flaticon.com/free-icons/app" title="app icons">App icons created by Those Icons - Flaticon</a>
 * <a href="https://github.com/appium/appium-inspector/tree/main/docs/assets/images" title="icon">Icon by Appium Inspector</a>
 * <a href="https://www.flaticon.com/free-icons/usb" title="usb icons">Usb icons created by Those Icons - Flaticon</a>
+* <a href="https://www.flaticon.com/free-icons/message" title="message icons">Message icons created by winnievinzence - Flaticon</a>
 
 ---
 

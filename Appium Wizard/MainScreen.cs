@@ -242,6 +242,7 @@ namespace Appium_Wizard
                 iOSExecutorToolStripMenuItem.Visible = File.Exists(FilesPath.pymd3FilePath);
                 alwaysOnTop = Database.QueryDataFromAlwaysOnTopTable().Equals("Yes");
                 useScrcpy = Database.QueryDataFromAndroidScreenMirroringTable();
+                SetLiveExecutionStatus(Database.QueryDataFromLiveExecutionStatusTable());
                 if (alwaysOnTop)
                 {
                     yesToolStripMenuItem.Image = Resources.check_mark;
@@ -2381,6 +2382,36 @@ namespace Appium_Wizard
             Database.UpdateDataIntoAlwaysOnTopTable("No");
             yesToolStripMenuItem.Image = null;
             noToolStripMenuItem.Image = Resources.check_mark;
+        }
+
+        private void enableToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            SetLiveExecutionStatus(true);
+            Database.UpdateDataIntoLiveExecutionStatusTable(true);
+            GoogleAnalytics.SendEvent("LiveExecutionStatus_Enabled");
+        }
+
+        private void disableToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            SetLiveExecutionStatus(false);
+            Database.UpdateDataIntoLiveExecutionStatusTable(false);
+            GoogleAnalytics.SendEvent("LiveExecutionStatus_Disabled");
+        }
+
+        private void SetLiveExecutionStatus(bool enabled)
+        {
+            AppiumServerSetup.UpdateStatusInScreenFlag = enabled;
+            enableToolStripMenuItem.Image = enabled ? Resources.check_mark : null;
+            disableToolStripMenuItem.Image = enabled ? null : Resources.check_mark;
+            if (!enabled)
+            {
+                // Don't leave the last command showing on already open mirroring windows.
+                foreach (var screenControl in ScreenControl.udidScreenControl.Values.ToList())
+                {
+                    screenControl.UpdateStatusLabel(screenControl, "");
+                    screenControl.ClearDrawing();
+                }
+            }
         }
 
         private void usePreInstalledWDAToolStripMenuItem_Click(object sender, EventArgs e)

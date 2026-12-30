@@ -76,6 +76,9 @@ namespace Appium_Wizard
             alwaysOnTopToolStripMenuItem = new ToolStripMenuItem();
             yesToolStripMenuItem = new ToolStripMenuItem();
             noToolStripMenuItem = new ToolStripMenuItem();
+            logsParsingToolStripMenuItem = new ToolStripMenuItem();
+            enableToolStripMenuItem = new ToolStripMenuItem();
+            disableToolStripMenuItem = new ToolStripMenuItem();
             helpToolStripMenuItem = new ToolStripMenuItem();
             appiumDocsToolStripMenuItem = new ToolStripMenuItem();
             capabilitiesToolStripMenuItem = new ToolStripMenuItem();
@@ -447,7 +450,7 @@ namespace Appium_Wizard
             // 
             // settingsToolStripMenuItem
             // 
-            settingsToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { iOSProxyToolStripMenuItem, iOSExecutorToolStripMenuItem, notificationsToolStripMenuItem, androidScreenMirroringToolStripMenuItem, alwaysOnTopToolStripMenuItem });
+            settingsToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { iOSProxyToolStripMenuItem, iOSExecutorToolStripMenuItem, notificationsToolStripMenuItem, androidScreenMirroringToolStripMenuItem, alwaysOnTopToolStripMenuItem, logsParsingToolStripMenuItem });
             settingsToolStripMenuItem.Name = "settingsToolStripMenuItem";
             settingsToolStripMenuItem.Size = new Size(61, 20);
             settingsToolStripMenuItem.Text = "Settings";
@@ -456,7 +459,7 @@ namespace Appium_Wizard
             // 
             iOSProxyToolStripMenuItem.Image = Properties.Resources.proxy;
             iOSProxyToolStripMenuItem.Name = "iOSProxyToolStripMenuItem";
-            iOSProxyToolStripMenuItem.Size = new Size(208, 22);
+            iOSProxyToolStripMenuItem.Size = new Size(216, 30);
             iOSProxyToolStripMenuItem.Text = "iOS Proxy";
             iOSProxyToolStripMenuItem.Click += iOSProxyToolStripMenuItem_Click;
             // 
@@ -464,7 +467,7 @@ namespace Appium_Wizard
             // 
             iOSExecutorToolStripMenuItem.Image = Properties.Resources.execute;
             iOSExecutorToolStripMenuItem.Name = "iOSExecutorToolStripMenuItem";
-            iOSExecutorToolStripMenuItem.Size = new Size(208, 22);
+            iOSExecutorToolStripMenuItem.Size = new Size(216, 30);
             iOSExecutorToolStripMenuItem.Text = "iOS Executor";
             iOSExecutorToolStripMenuItem.Visible = false;
             iOSExecutorToolStripMenuItem.Click += iOSExecutorToolStripMenuItem_Click;
@@ -473,7 +476,7 @@ namespace Appium_Wizard
             // 
             notificationsToolStripMenuItem.Image = Properties.Resources.notification;
             notificationsToolStripMenuItem.Name = "notificationsToolStripMenuItem";
-            notificationsToolStripMenuItem.Size = new Size(208, 22);
+            notificationsToolStripMenuItem.Size = new Size(216, 30);
             notificationsToolStripMenuItem.Text = "Notifications";
             notificationsToolStripMenuItem.Click += notificationsToolStripMenuItem_Click;
             // 
@@ -482,7 +485,7 @@ namespace Appium_Wizard
             androidScreenMirroringToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { useScrcpyMenuItem, useUiAutomator2ToolStripMenuItem });
             androidScreenMirroringToolStripMenuItem.Image = Properties.Resources.cast;
             androidScreenMirroringToolStripMenuItem.Name = "androidScreenMirroringToolStripMenuItem";
-            androidScreenMirroringToolStripMenuItem.Size = new Size(208, 22);
+            androidScreenMirroringToolStripMenuItem.Size = new Size(216, 30);
             androidScreenMirroringToolStripMenuItem.Text = "Android Screen Mirroring";
             androidScreenMirroringToolStripMenuItem.ToolTipText = "Configure Android screen mirroring settings";
             // 
@@ -507,23 +510,46 @@ namespace Appium_Wizard
             alwaysOnTopToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { yesToolStripMenuItem, noToolStripMenuItem });
             alwaysOnTopToolStripMenuItem.Image = Properties.Resources.pin;
             alwaysOnTopToolStripMenuItem.Name = "alwaysOnTopToolStripMenuItem";
-            alwaysOnTopToolStripMenuItem.Size = new Size(208, 22);
+            alwaysOnTopToolStripMenuItem.Size = new Size(216, 30);
             alwaysOnTopToolStripMenuItem.Text = "Always On Top";
             alwaysOnTopToolStripMenuItem.ToolTipText = "\"Always On Top\" setting for Screen Mirroring window.";
             // 
             // yesToolStripMenuItem
             // 
             yesToolStripMenuItem.Name = "yesToolStripMenuItem";
-            yesToolStripMenuItem.Size = new Size(91, 22);
+            yesToolStripMenuItem.Size = new Size(180, 22);
             yesToolStripMenuItem.Text = "Yes";
             yesToolStripMenuItem.Click += yesToolStripMenuItem_Click;
             // 
             // noToolStripMenuItem
             // 
             noToolStripMenuItem.Name = "noToolStripMenuItem";
-            noToolStripMenuItem.Size = new Size(91, 22);
+            noToolStripMenuItem.Size = new Size(180, 22);
             noToolStripMenuItem.Text = "No";
             noToolStripMenuItem.Click += noToolStripMenuItem_Click;
+            // 
+            // logsParsingToolStripMenuItem
+            // 
+            logsParsingToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { enableToolStripMenuItem, disableToolStripMenuItem });
+            logsParsingToolStripMenuItem.Image = Properties.Resources.log;
+            logsParsingToolStripMenuItem.Name = "logsParsingToolStripMenuItem";
+            logsParsingToolStripMenuItem.Size = new Size(216, 30);
+            logsParsingToolStripMenuItem.Text = "Live Execution Status";
+            logsParsingToolStripMenuItem.ToolTipText = "Reads the Appium server logs to show the running command and highlight elements on the Screen Mirroring window.\nDisable it if test execution is slow. Appium server and test sessions keep working.";
+            // 
+            // enableToolStripMenuItem
+            // 
+            enableToolStripMenuItem.Name = "enableToolStripMenuItem";
+            enableToolStripMenuItem.Size = new Size(112, 22);
+            enableToolStripMenuItem.Text = "Enable";
+            enableToolStripMenuItem.Click += enableToolStripMenuItem_Click;
+            // 
+            // disableToolStripMenuItem
+            // 
+            disableToolStripMenuItem.Name = "disableToolStripMenuItem";
+            disableToolStripMenuItem.Size = new Size(112, 22);
+            disableToolStripMenuItem.Text = "Disable";
+            disableToolStripMenuItem.Click += disableToolStripMenuItem_Click;
             // 
             // helpToolStripMenuItem
             // 
@@ -1303,5 +1329,8 @@ namespace Appium_Wizard
         private ToolStripMenuItem iOSCommandsToolStripMenuItem;
         private ToolStripMenuItem downloadITunesToolStripMenuItem;
         private ToolStripMenuItem downloadPlatformToolsToolStripMenuItem;
+        private ToolStripMenuItem logsParsingToolStripMenuItem;
+        private ToolStripMenuItem enableToolStripMenuItem;
+        private ToolStripMenuItem disableToolStripMenuItem;
     }
 }

@@ -38,7 +38,7 @@
 * If it does not exist, Windows Defender or your Antivirus has deleted `zsign.exe` 
   which is required for signing IPA files.
 * Download the `zsign.exe` executable from here:
-  [Download zsign.exe](https://github.com/mega6453/AppiumWizard/blob/main/Appium%20Wizard/Resources/iOS/zsign.exe)
+  [Download zsign.exe](https://github.com/mega6453/AppiumWizard/blob/main/Appium%20Wizard/Resources/Executables/iOS/zsign.exe)
 * Copy the downloaded `zsign.exe` to:
   ```
   C:\Users\{username}\AppData\Local\Programs\Appium Wizard\Resources\iOS

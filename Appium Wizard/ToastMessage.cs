@@ -17,6 +17,9 @@ namespace Appium_Wizard
 
         private static ToastMessage? current;
 
+        /// <summary>Controlled by Settings > Toast Messages.</summary>
+        public static bool IsEnabled { get; set; } = true;
+
         private readonly System.Windows.Forms.Timer timer = new() { Interval = 25 };
         private readonly int durationMs;
         private long hideAt;
@@ -71,6 +74,10 @@ namespace Appium_Wizard
         /// <summary>Safe to call from any thread. A new toast replaces the one already showing.</summary>
         public static void Display(Form? owner, string message, int durationMs = 2500)
         {
+            if (!IsEnabled)
+            {
+                return;
+            }
             Form? invoker = owner ?? (Application.OpenForms.Count > 0 ? Application.OpenForms[0] : null);
             if (invoker != null && (invoker.IsDisposed || !invoker.IsHandleCreated))
             {

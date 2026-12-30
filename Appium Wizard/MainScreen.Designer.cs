@@ -79,6 +79,9 @@ namespace Appium_Wizard
             logsParsingToolStripMenuItem = new ToolStripMenuItem();
             enableToolStripMenuItem = new ToolStripMenuItem();
             disableToolStripMenuItem = new ToolStripMenuItem();
+            toastMessagesToolStripMenuItem = new ToolStripMenuItem();
+            enableToolStripMenuItem1 = new ToolStripMenuItem();
+            disableToolStripMenuItem1 = new ToolStripMenuItem();
             helpToolStripMenuItem = new ToolStripMenuItem();
             appiumDocsToolStripMenuItem = new ToolStripMenuItem();
             capabilitiesToolStripMenuItem = new ToolStripMenuItem();
@@ -450,7 +453,7 @@ namespace Appium_Wizard
             // 
             // settingsToolStripMenuItem
             // 
-            settingsToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { iOSProxyToolStripMenuItem, iOSExecutorToolStripMenuItem, notificationsToolStripMenuItem, androidScreenMirroringToolStripMenuItem, alwaysOnTopToolStripMenuItem, logsParsingToolStripMenuItem });
+            settingsToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { iOSProxyToolStripMenuItem, iOSExecutorToolStripMenuItem, notificationsToolStripMenuItem, androidScreenMirroringToolStripMenuItem, alwaysOnTopToolStripMenuItem, logsParsingToolStripMenuItem, toastMessagesToolStripMenuItem });
             settingsToolStripMenuItem.Name = "settingsToolStripMenuItem";
             settingsToolStripMenuItem.Size = new Size(61, 20);
             settingsToolStripMenuItem.Text = "Settings";
@@ -517,14 +520,14 @@ namespace Appium_Wizard
             // yesToolStripMenuItem
             // 
             yesToolStripMenuItem.Name = "yesToolStripMenuItem";
-            yesToolStripMenuItem.Size = new Size(180, 22);
+            yesToolStripMenuItem.Size = new Size(91, 22);
             yesToolStripMenuItem.Text = "Yes";
             yesToolStripMenuItem.Click += yesToolStripMenuItem_Click;
             // 
             // noToolStripMenuItem
             // 
             noToolStripMenuItem.Name = "noToolStripMenuItem";
-            noToolStripMenuItem.Size = new Size(180, 22);
+            noToolStripMenuItem.Size = new Size(91, 22);
             noToolStripMenuItem.Text = "No";
             noToolStripMenuItem.Click += noToolStripMenuItem_Click;
             // 
@@ -550,6 +553,29 @@ namespace Appium_Wizard
             disableToolStripMenuItem.Size = new Size(112, 22);
             disableToolStripMenuItem.Text = "Disable";
             disableToolStripMenuItem.Click += disableToolStripMenuItem_Click;
+            // 
+            // toastMessagesToolStripMenuItem
+            // 
+            toastMessagesToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { enableToolStripMenuItem1, disableToolStripMenuItem1 });
+            toastMessagesToolStripMenuItem.Image = Properties.Resources.toast_message;
+            toastMessagesToolStripMenuItem.Name = "toastMessagesToolStripMenuItem";
+            toastMessagesToolStripMenuItem.Size = new Size(216, 30);
+            toastMessagesToolStripMenuItem.Text = "Toast Messages";
+            toastMessagesToolStripMenuItem.ToolTipText = "Short messages shown at the bottom of the window, for example when something is copied or a screenshot is saved.\nThey disappear by themselves. Windows notifications are not affected.";
+            // 
+            // enableToolStripMenuItem1
+            // 
+            enableToolStripMenuItem1.Name = "enableToolStripMenuItem1";
+            enableToolStripMenuItem1.Size = new Size(180, 22);
+            enableToolStripMenuItem1.Text = "Enable";
+            enableToolStripMenuItem1.Click += enableToastMessagesToolStripMenuItem_Click;
+            // 
+            // disableToolStripMenuItem1
+            // 
+            disableToolStripMenuItem1.Name = "disableToolStripMenuItem1";
+            disableToolStripMenuItem1.Size = new Size(180, 22);
+            disableToolStripMenuItem1.Text = "Disable";
+            disableToolStripMenuItem1.Click += disableToastMessagesToolStripMenuItem_Click;
             // 
             // helpToolStripMenuItem
             // 
@@ -1332,5 +1358,8 @@ namespace Appium_Wizard
         private ToolStripMenuItem logsParsingToolStripMenuItem;
         private ToolStripMenuItem enableToolStripMenuItem;
         private ToolStripMenuItem disableToolStripMenuItem;
+        private ToolStripMenuItem toastMessagesToolStripMenuItem;
+        private ToolStripMenuItem enableToolStripMenuItem1;
+        private ToolStripMenuItem disableToolStripMenuItem1;
     }
 }

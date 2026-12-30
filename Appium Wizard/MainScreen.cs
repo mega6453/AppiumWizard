@@ -243,6 +243,7 @@ namespace Appium_Wizard
                 alwaysOnTop = Database.QueryDataFromAlwaysOnTopTable().Equals("Yes");
                 useScrcpy = Database.QueryDataFromAndroidScreenMirroringTable();
                 SetLiveExecutionStatus(Database.QueryDataFromLiveExecutionStatusTable());
+                SetToastMessages(Database.QueryDataFromToastMessagesTable());
                 if (alwaysOnTop)
                 {
                     yesToolStripMenuItem.Image = Resources.check_mark;
@@ -2419,6 +2420,25 @@ namespace Appium_Wizard
                     screenControl.ClearDrawing();
                 }
             }
+        }
+
+        private void enableToastMessagesToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            SetToastMessages(true);
+            Database.UpdateDataIntoToastMessagesTable(true);
+        }
+
+        private void disableToastMessagesToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            SetToastMessages(false);
+            Database.UpdateDataIntoToastMessagesTable(false);
+        }
+
+        private void SetToastMessages(bool enabled)
+        {
+            ToastMessage.IsEnabled = enabled;
+            enableToolStripMenuItem1.Image = enabled ? Resources.check_mark : null;
+            disableToolStripMenuItem1.Image = enabled ? null : Resources.check_mark;
         }
 
         private void usePreInstalledWDAToolStripMenuItem_Click(object sender, EventArgs e)

@@ -41,7 +41,6 @@
             FinalCommandRichTextBox = new RichTextBox();
             cancelButton = new Button();
             applyButton = new Button();
-            label8 = new Label();
             resetButton = new Button();
             label5 = new Label();
             contextMenuStrip1 = new ContextMenuStrip(components);
@@ -53,14 +52,13 @@
             debugRadioButton = new RadioButton();
             infoRadioButton = new RadioButton();
             errorRadioButton = new RadioButton();
-            skipOptionsGroupBox = new GroupBox();
-            skipServerInstallationCheckBox = new CheckBox();
-            skipDeviceInitializationCheckBox = new CheckBox();
-            skipLogcatCaptureCheckBox = new CheckBox();
-            skipUnlockCheckBox = new CheckBox();
+            capabilitiesDropDownButton = new Button();
+            serverArgsDropDownButton = new Button();
+            capabilitiesExampleButton = new Button();
+            capabilitiesWarningLabel = new Label();
+            serverArgsWarningLabel = new Label();
             contextMenuStrip1.SuspendLayout();
             groupBox1.SuspendLayout();
-            skipOptionsGroupBox.SuspendLayout();
             SuspendLayout();
             // 
             // ServerArgsRichTextBox
@@ -77,7 +75,7 @@
             // 
             label2.AutoSize = true;
             label2.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            label2.Location = new Point(10, 253);
+            label2.Location = new Point(10, 263);
             label2.Margin = new Padding(2, 0, 2, 0);
             label2.Name = "label2";
             label2.Size = new Size(97, 15);
@@ -88,7 +86,7 @@
             // 
             label3.AutoSize = true;
             label3.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            label3.Location = new Point(8, 378);
+            label3.Location = new Point(8, 388);
             label3.Margin = new Padding(2, 0, 2, 0);
             label3.Name = "label3";
             label3.Size = new Size(260, 15);
@@ -98,7 +96,7 @@
             // label4
             // 
             label4.AutoSize = true;
-            label4.Location = new Point(8, 397);
+            label4.Location = new Point(8, 407);
             label4.Margin = new Padding(2, 0, 2, 0);
             label4.Name = "label4";
             label4.Size = new Size(401, 30);
@@ -107,7 +105,7 @@
             // 
             // DefaultCapabilitiesRichTextBox
             // 
-            DefaultCapabilitiesRichTextBox.Location = new Point(10, 179);
+            DefaultCapabilitiesRichTextBox.Location = new Point(10, 189);
             DefaultCapabilitiesRichTextBox.Margin = new Padding(2);
             DefaultCapabilitiesRichTextBox.Name = "DefaultCapabilitiesRichTextBox";
             DefaultCapabilitiesRichTextBox.Size = new Size(719, 67);
@@ -128,7 +126,7 @@
             // label7
             // 
             label7.AutoSize = true;
-            label7.Location = new Point(8, 162);
+            label7.Location = new Point(8, 172);
             label7.Margin = new Padding(2, 0, 2, 0);
             label7.Name = "label7";
             label7.Size = new Size(109, 15);
@@ -151,7 +149,7 @@
             // FinalCommandRichTextBox
             // 
             FinalCommandRichTextBox.DetectUrls = false;
-            FinalCommandRichTextBox.Location = new Point(10, 270);
+            FinalCommandRichTextBox.Location = new Point(10, 280);
             FinalCommandRichTextBox.Margin = new Padding(2);
             FinalCommandRichTextBox.Name = "FinalCommandRichTextBox";
             FinalCommandRichTextBox.ReadOnly = true;
@@ -162,7 +160,7 @@
             // cancelButton
             // 
             cancelButton.AutoSize = true;
-            cancelButton.Location = new Point(292, 350);
+            cancelButton.Location = new Point(292, 360);
             cancelButton.Margin = new Padding(2);
             cancelButton.Name = "cancelButton";
             cancelButton.Size = new Size(78, 25);
@@ -174,7 +172,7 @@
             // applyButton
             // 
             applyButton.AutoSize = true;
-            applyButton.Location = new Point(396, 350);
+            applyButton.Location = new Point(396, 360);
             applyButton.Margin = new Padding(2);
             applyButton.Name = "applyButton";
             applyButton.Size = new Size(95, 25);
@@ -183,21 +181,10 @@
             applyButton.UseVisualStyleBackColor = true;
             applyButton.Click += applyButton_Click;
             // 
-            // label8
-            // 
-            label8.AutoSize = true;
-            label8.ForeColor = Color.Chocolate;
-            label8.Location = new Point(195, 162);
-            label8.Margin = new Padding(2, 0, 2, 0);
-            label8.Name = "label8";
-            label8.Size = new Size(509, 15);
-            label8.TabIndex = 15;
-            label8.Text = "Enter valid json string below. E.g. {\"appium:newCommandTimeout\": 0, \"appium:noReset\": true}";
-            // 
             // resetButton
             // 
             resetButton.AutoSize = true;
-            resetButton.Location = new Point(162, 351);
+            resetButton.Location = new Point(162, 361);
             resetButton.Margin = new Padding(2);
             resetButton.Name = "resetButton";
             resetButton.Size = new Size(103, 25);
@@ -253,7 +240,7 @@
             // 
             DefaultCapsLinkLabel.AutoSize = true;
             DefaultCapsLinkLabel.Font = new Font("Segoe UI", 9F, FontStyle.Italic);
-            DefaultCapsLinkLabel.Location = new Point(127, 162);
+            DefaultCapsLinkLabel.Location = new Point(127, 172);
             DefaultCapsLinkLabel.Margin = new Padding(2, 0, 2, 0);
             DefaultCapsLinkLabel.Name = "DefaultCapsLinkLabel";
             DefaultCapsLinkLabel.Size = new Size(60, 15);
@@ -269,7 +256,7 @@
             groupBox1.Controls.Add(errorRadioButton);
             groupBox1.Location = new Point(10, 44);
             groupBox1.Name = "groupBox1";
-            groupBox1.Size = new Size(328, 38);
+            groupBox1.Size = new Size(177, 38);
             groupBox1.TabIndex = 19;
             groupBox1.TabStop = false;
             groupBox1.Text = "Log Level";
@@ -277,7 +264,7 @@
             // debugRadioButton
             // 
             debugRadioButton.AutoSize = true;
-            debugRadioButton.Location = new Point(226, 13);
+            debugRadioButton.Location = new Point(112, 17);
             debugRadioButton.Name = "debugRadioButton";
             debugRadioButton.Size = new Size(59, 19);
             debugRadioButton.TabIndex = 22;
@@ -289,7 +276,7 @@
             // infoRadioButton
             // 
             infoRadioButton.AutoSize = true;
-            infoRadioButton.Location = new Point(84, 13);
+            infoRadioButton.Location = new Point(6, 17);
             infoRadioButton.Name = "infoRadioButton";
             infoRadioButton.Size = new Size(46, 19);
             infoRadioButton.TabIndex = 20;
@@ -301,7 +288,7 @@
             // errorRadioButton
             // 
             errorRadioButton.AutoSize = true;
-            errorRadioButton.Location = new Point(152, 13);
+            errorRadioButton.Location = new Point(57, 17);
             errorRadioButton.Name = "errorRadioButton";
             errorRadioButton.Size = new Size(50, 19);
             errorRadioButton.TabIndex = 21;
@@ -310,74 +297,66 @@
             errorRadioButton.UseVisualStyleBackColor = true;
             errorRadioButton.CheckedChanged += errorRadioButton_CheckedChanged;
             // 
-            // skipOptionsGroupBox
+            // serverArgsDropDownButton
             // 
-            skipOptionsGroupBox.Controls.Add(skipServerInstallationCheckBox);
-            skipOptionsGroupBox.Controls.Add(skipDeviceInitializationCheckBox);
-            skipOptionsGroupBox.Controls.Add(skipLogcatCaptureCheckBox);
-            skipOptionsGroupBox.Controls.Add(skipUnlockCheckBox);
-            skipOptionsGroupBox.Location = new Point(350, 44);
-            skipOptionsGroupBox.Name = "skipOptionsGroupBox";
-            skipOptionsGroupBox.Size = new Size(379, 66);
-            skipOptionsGroupBox.TabIndex = 20;
-            skipOptionsGroupBox.TabStop = false;
-            skipOptionsGroupBox.Text = "Skip Options (Auto-add to Default Capabilities)";
+            serverArgsDropDownButton.Location = new Point(165, 90);
+            serverArgsDropDownButton.Name = "serverArgsDropDownButton";
+            serverArgsDropDownButton.Size = new Size(150, 23);
+            serverArgsDropDownButton.TabIndex = 23;
+            serverArgsDropDownButton.Text = "Server Args (0) ▼";
+            serverArgsDropDownButton.UseVisualStyleBackColor = true;
             // 
-            // skipServerInstallationCheckBox
+            // capabilitiesDropDownButton
             // 
-            skipServerInstallationCheckBox.AutoSize = true;
-            skipServerInstallationCheckBox.Location = new Point(10, 22);
-            skipServerInstallationCheckBox.Name = "skipServerInstallationCheckBox";
-            skipServerInstallationCheckBox.Size = new Size(137, 19);
-            skipServerInstallationCheckBox.TabIndex = 0;
-            skipServerInstallationCheckBox.Text = "skipServerInstallation";
-            skipServerInstallationCheckBox.UseVisualStyleBackColor = true;
-            skipServerInstallationCheckBox.CheckedChanged += SkipOption_CheckedChanged;
+            capabilitiesDropDownButton.Location = new Point(195, 165);
+            capabilitiesDropDownButton.Name = "capabilitiesDropDownButton";
+            capabilitiesDropDownButton.Size = new Size(150, 23);
+            capabilitiesDropDownButton.TabIndex = 24;
+            capabilitiesDropDownButton.Text = "Capabilities (0) ▼";
+            capabilitiesDropDownButton.UseVisualStyleBackColor = true;
             // 
-            // skipDeviceInitializationCheckBox
+            // capabilitiesExampleButton
             // 
-            skipDeviceInitializationCheckBox.AutoSize = true;
-            skipDeviceInitializationCheckBox.Location = new Point(10, 44);
-            skipDeviceInitializationCheckBox.Name = "skipDeviceInitializationCheckBox";
-            skipDeviceInitializationCheckBox.Size = new Size(146, 19);
-            skipDeviceInitializationCheckBox.TabIndex = 1;
-            skipDeviceInitializationCheckBox.Text = "skipDeviceInitialization";
-            skipDeviceInitializationCheckBox.UseVisualStyleBackColor = true;
-            skipDeviceInitializationCheckBox.CheckedChanged += SkipOption_CheckedChanged;
+            capabilitiesExampleButton.Location = new Point(351, 165);
+            capabilitiesExampleButton.Name = "capabilitiesExampleButton";
+            capabilitiesExampleButton.Size = new Size(25, 23);
+            capabilitiesExampleButton.TabIndex = 25;
+            capabilitiesExampleButton.Text = "?";
+            capabilitiesExampleButton.UseVisualStyleBackColor = true;
+            capabilitiesExampleButton.Click += capabilitiesExampleButton_Click;
             // 
-            // skipLogcatCaptureCheckBox
+            // capabilitiesWarningLabel
             // 
-            skipLogcatCaptureCheckBox.AutoSize = true;
-            skipLogcatCaptureCheckBox.Location = new Point(220, 22);
-            skipLogcatCaptureCheckBox.Name = "skipLogcatCaptureCheckBox";
-            skipLogcatCaptureCheckBox.Size = new Size(125, 19);
-            skipLogcatCaptureCheckBox.TabIndex = 2;
-            skipLogcatCaptureCheckBox.Text = "skipLogcatCapture";
-            skipLogcatCaptureCheckBox.UseVisualStyleBackColor = true;
-            skipLogcatCaptureCheckBox.CheckedChanged += SkipOption_CheckedChanged;
+            capabilitiesWarningLabel.AutoEllipsis = true;
+            capabilitiesWarningLabel.ForeColor = Color.Chocolate;
+            capabilitiesWarningLabel.Location = new Point(382, 169);
+            capabilitiesWarningLabel.Name = "capabilitiesWarningLabel";
+            capabilitiesWarningLabel.Size = new Size(347, 15);
+            capabilitiesWarningLabel.TabIndex = 26;
             // 
-            // skipUnlockCheckBox
+            // serverArgsWarningLabel
             // 
-            skipUnlockCheckBox.AutoSize = true;
-            skipUnlockCheckBox.Location = new Point(220, 44);
-            skipUnlockCheckBox.Name = "skipUnlockCheckBox";
-            skipUnlockCheckBox.Size = new Size(84, 19);
-            skipUnlockCheckBox.TabIndex = 3;
-            skipUnlockCheckBox.Text = "skipUnlock";
-            skipUnlockCheckBox.UseVisualStyleBackColor = true;
-            skipUnlockCheckBox.CheckedChanged += SkipOption_CheckedChanged;
+            serverArgsWarningLabel.AutoEllipsis = true;
+            serverArgsWarningLabel.ForeColor = Color.Chocolate;
+            serverArgsWarningLabel.Location = new Point(321, 95);
+            serverArgsWarningLabel.Name = "serverArgsWarningLabel";
+            serverArgsWarningLabel.Size = new Size(408, 15);
+            serverArgsWarningLabel.TabIndex = 27;
             // 
             // Server_Settings
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = SystemColors.ControlLightLight;
-            ClientSize = new Size(734, 432);
-            Controls.Add(skipOptionsGroupBox);
+            ClientSize = new Size(734, 442);
+            Controls.Add(serverArgsWarningLabel);
+            Controls.Add(capabilitiesWarningLabel);
+            Controls.Add(capabilitiesExampleButton);
+            Controls.Add(capabilitiesDropDownButton);
+            Controls.Add(serverArgsDropDownButton);
             Controls.Add(groupBox1);
             Controls.Add(DefaultCapsLinkLabel);
             Controls.Add(resetButton);
-            Controls.Add(label8);
             Controls.Add(applyButton);
             Controls.Add(cancelButton);
             Controls.Add(FinalCommandRichTextBox);
@@ -403,8 +382,6 @@
             contextMenuStrip1.ResumeLayout(false);
             groupBox1.ResumeLayout(false);
             groupBox1.PerformLayout();
-            skipOptionsGroupBox.ResumeLayout(false);
-            skipOptionsGroupBox.PerformLayout();
             ResumeLayout(false);
             PerformLayout();
         }
@@ -421,7 +398,6 @@
         private RichTextBox FinalCommandRichTextBox;
         private Button cancelButton;
         private Button applyButton;
-        private Label label8;
         private Button resetButton;
         private Label label5;
         private ContextMenuStrip contextMenuStrip1;
@@ -433,10 +409,10 @@
         private RadioButton debugRadioButton;
         private RadioButton infoRadioButton;
         private RadioButton errorRadioButton;
-        private GroupBox skipOptionsGroupBox;
-        private CheckBox skipServerInstallationCheckBox;
-        private CheckBox skipDeviceInitializationCheckBox;
-        private CheckBox skipLogcatCaptureCheckBox;
-        private CheckBox skipUnlockCheckBox;
+        private Button capabilitiesDropDownButton;
+        private Button serverArgsDropDownButton;
+        private Button capabilitiesExampleButton;
+        private Label capabilitiesWarningLabel;
+        private Label serverArgsWarningLabel;
     }
 }

@@ -1,6 +1,7 @@
 ﻿using Newtonsoft.Json;
 using System.Diagnostics;
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 
 namespace Appium_Wizard
 {
@@ -15,11 +16,31 @@ namespace Appium_Wizard
         public static string finalCommand = string.Empty;
         string serverNumber = string.Empty;
         private bool isFormInitialized = false;
+        private sealed record ToggleOption(string Name, string CommandText);
+
+        // To add a new toggle, add a line here. Name is shown in the dropdown and saved in the database.
+        private static readonly ToggleOption[] CapabilityOptions =
+        {
+            new("skipServerInstallation", @"""appium:skipServerInstallation"":true"),
+            new("skipDeviceInitialization", @"""appium:skipDeviceInitialization"":true"),
+            new("skipLogcatCapture", @"""appium:skipLogcatCapture"":true"),
+            new("skipUnlock", @"""appium:skipUnlock"":true")
+        };
+        private static readonly ToggleOption[] ServerArgOptions =
+        {
+            new("useAllPlugins", "--use-plugins=all")
+        };
+
+        private readonly HashSet<string> selectedOptions = new HashSet<string>();
+        private CheckedListBox capabilitiesList = null!;
+        private CheckedListBox serverArgsList = null!;
         public Server_Settings(string serverNumber, int portNumber)
         {
             this.serverNumber = serverNumber;
             this.portNumber = portNumber;
             InitializeComponent();
+            capabilitiesList = CreateOptionsDropDown(capabilitiesDropDownButton, "Capabilities", CapabilityOptions);
+            serverArgsList = CreateOptionsDropDown(serverArgsDropDownButton, "Server Args", ServerArgOptions);
         }
 
         private void ServerArgsLink_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
@@ -67,7 +88,7 @@ namespace Appium_Wizard
                 if (Database.QueryDataFromSkipOptionsTable().ContainsKey(serverNumber))
                 {
                     string skipOptionsFromDB = Database.QueryDataFromSkipOptionsTable()[serverNumber];
-                    LoadSkipOptionsFromString(skipOptionsFromDB);
+                    LoadOptionsFromString(skipOptionsFromDB);
                 }
             }
             catch (Exception)
@@ -92,22 +113,24 @@ namespace Appium_Wizard
             isFormInitialized = true;
         }
 
-        private void LoadSkipOptionsFromString(string skipOptions)
+        private void LoadOptionsFromString(string savedOptions)
         {
-            skipServerInstallationCheckBox.Checked = skipOptions.Contains("skipServerInstallation");
-            skipDeviceInitializationCheckBox.Checked = skipOptions.Contains("skipDeviceInitialization");
-            skipLogcatCaptureCheckBox.Checked = skipOptions.Contains("skipLogcatCapture");
-            skipUnlockCheckBox.Checked = skipOptions.Contains("skipUnlock");
+            var savedNames = savedOptions.Split(',', StringSplitOptions.RemoveEmptyEntries).ToHashSet();
+            CheckOptions(capabilitiesList, savedNames.Contains);
+            CheckOptions(serverArgsList, savedNames.Contains);
         }
 
-        private string GetSkipOptionsString()
+        private static void CheckOptions(CheckedListBox list, Func<string, bool> isChecked)
         {
-            List<string> skipOptions = new List<string>();
-            if (skipServerInstallationCheckBox.Checked) skipOptions.Add("skipServerInstallation");
-            if (skipDeviceInitializationCheckBox.Checked) skipOptions.Add("skipDeviceInitialization");
-            if (skipLogcatCaptureCheckBox.Checked) skipOptions.Add("skipLogcatCapture");
-            if (skipUnlockCheckBox.Checked) skipOptions.Add("skipUnlock");
-            return string.Join(",", skipOptions);
+            for (int i = 0; i < list.Items.Count; i++)
+            {
+                list.SetItemChecked(i, isChecked((string)list.Items[i]));
+            }
+        }
+
+        private string GetSelectedOptionsString()
+        {
+            return string.Join(",", CapabilityOptions.Concat(ServerArgOptions).Select(option => option.Name).Where(selectedOptions.Contains));
         }
 
         private void SelectRadioButtonBasedOnValue(string value)
@@ -146,76 +169,93 @@ namespace Appium_Wizard
         private void UpdateFinalCommand()
         {
             serverArgsText = ServerArgsRichTextBox.Text;
-            string defaultCapabilitiesText = DefaultCapabilitiesRichTextBox.Text;
 
-            // Get skip options
-            string skipOptions = GetSkipOptionsJson();
-
-            if (string.IsNullOrEmpty(defaultCapabilitiesText))
+            bool isValid = MergeCapabilities(out string capabilitiesJson, out List<string> overriddenKeys, out _);
+            updatedCapabilities = $@"-dc ""{capabilitiesJson}""";
+            if (!isValid)
             {
-                if (string.IsNullOrEmpty(skipOptions))
-                {
-                    updatedCapabilities = $@"-dc ""{{""appium:webDriverAgentUrl"":""http://localhost:webDriverAgentProxyPort""}}""";
-                }
-                else
-                {
-                    updatedCapabilities = $@"-dc ""{{""appium:webDriverAgentUrl"":""http://localhost:webDriverAgentProxyPort"",{skipOptions}}}""";
-                }
+                capabilitiesWarningLabel.Text = "Default Capabilities is not valid JSON";
             }
             else
             {
-                if (defaultCapabilitiesText.StartsWith("{"))
-                {
-                    defaultCapabilitiesText = defaultCapabilitiesText.Substring(1);
-                }
-                if (defaultCapabilitiesText.EndsWith("}"))
-                {
-                    defaultCapabilitiesText = defaultCapabilitiesText.Substring(0, defaultCapabilitiesText.Length - 1);
-                }
-
-                if (string.IsNullOrEmpty(skipOptions))
-                {
-                    updatedCapabilities = $@"-dc ""{{""appium:webDriverAgentUrl"":""http://localhost:webDriverAgentProxyPort"",{defaultCapabilitiesText}}}""";
-                }
-                else
-                {
-                    updatedCapabilities = $@"-dc ""{{""appium:webDriverAgentUrl"":""http://localhost:webDriverAgentProxyPort"",{skipOptions},{defaultCapabilitiesText}}}""";
-                }
+                capabilitiesWarningLabel.Text = overriddenKeys.Count > 0 ? "Dropdown overrides " + string.Join(", ", overriddenKeys) : string.Empty;
             }
-            serverCLICommand = $@"appium --port {portNumber} {serverArgsText} {updatedCapabilities}";
+
+            string commandArgs = AddSelectedServerArgs(serverArgsText, out List<string> overriddenArgs);
+            serverArgsWarningLabel.Text = overriddenArgs.Count > 0 ? "Dropdown overrides " + string.Join(", ", overriddenArgs) : string.Empty;
+
+            serverCLICommand = $@"appium --port {portNumber} {commandArgs} {updatedCapabilities}";
             FinalCommandRichTextBox.Text = serverCLICommand.Replace("\n", string.Empty);
         }
 
-        private string GetSkipOptionsJson()
+        private bool MergeCapabilities(out string json, out List<string> overriddenKeys, out string error)
         {
-            List<string> skipOptions = new List<string>();
-
-            if (skipServerInstallationCheckBox.Checked)
-            {
-                skipOptions.Add(@"""appium:skipServerInstallation"":true");
-            }
-            if (skipDeviceInitializationCheckBox.Checked)
-            {
-                skipOptions.Add(@"""appium:skipDeviceInitialization"":true");
-            }
-            if (skipLogcatCaptureCheckBox.Checked)
-            {
-                skipOptions.Add(@"""appium:skipLogcatCapture"":true");
-            }
-            if (skipUnlockCheckBox.Checked)
-            {
-                skipOptions.Add(@"""appium:skipUnlock"":true");
-            }
-
-            return string.Join(",", skipOptions);
+            var tickedCapabilities = CapabilityOptions.Where(option => selectedOptions.Contains(option.Name)).Select(option => option.CommandText);
+            return CapabilityMerger.TryMerge(DefaultCapabilitiesRichTextBox.Text, tickedCapabilities, out json, out overriddenKeys, out error);
         }
 
-        private void SkipOption_CheckedChanged(object sender, EventArgs e)
+        private string AddSelectedServerArgs(string typedArgs, out List<string> overriddenArgs)
         {
-            if (isFormInitialized)
+            overriddenArgs = new List<string>();
+            foreach (ToggleOption option in ServerArgOptions.Where(option => selectedOptions.Contains(option.Name)))
             {
-                UpdateFinalCommand();
+                // Replace the same flag if it is also typed in Server Args, so it is not passed twice
+                string flag = option.CommandText.Split('=')[0];
+                string typedFlag = Regex.Escape(flag) + @"(?![\w-])(?:(?:=|\s+)[^\s-]\S*)?";
+                if (Regex.Matches(typedArgs, typedFlag).Any(match => match.Value != option.CommandText))
+                {
+                    overriddenArgs.Add(flag);
+                }
+                typedArgs = $"{Regex.Replace(typedArgs, typedFlag, string.Empty).Trim()} {option.CommandText}".Trim();
             }
+            return typedArgs;
+        }
+
+        private CheckedListBox CreateOptionsDropDown(Button button, string title, ToggleOption[] options)
+        {
+            var list = new CheckedListBox
+            {
+                CheckOnClick = true,
+                BorderStyle = BorderStyle.None,
+                IntegralHeight = false,
+                Font = Font
+            };
+            list.Items.AddRange(options.Select(option => option.Name).ToArray());
+            list.ItemCheck += (sender, e) =>
+            {
+                // CheckedItems is not updated yet when this event fires, so track the selection here
+                if (e.NewValue == CheckState.Checked)
+                {
+                    selectedOptions.Add(options[e.Index].Name);
+                }
+                else
+                {
+                    selectedOptions.Remove(options[e.Index].Name);
+                }
+                int selectedCount = options.Count(option => selectedOptions.Contains(option.Name));
+                button.Text = $"{title} ({selectedCount}) ▼";
+                if (isFormInitialized)
+                {
+                    UpdateFinalCommand();
+                }
+            };
+
+            var host = new ToolStripControlHost(list)
+            {
+                AutoSize = false,
+                Margin = Padding.Empty,
+                Size = new Size(Math.Max(button.Width, list.PreferredSize.Width), list.ItemHeight * list.Items.Count + 4)
+            };
+            var dropDown = new ToolStripDropDown { Padding = new Padding(1) };
+            dropDown.Items.Add(host);
+            components!.Add(dropDown);
+            button.Click += (sender, e) => dropDown.Show(button, 0, button.Height);
+            return list;
+        }
+
+        private void capabilitiesExampleButton_Click(object sender, EventArgs e)
+        {
+            MessageBox.Show("Enter a valid JSON string in Default Capabilities.\n\nE.g. {\"appium:newCommandTimeout\": 0, \"appium:noReset\": true}", "Default Capabilities", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
 
@@ -226,6 +266,11 @@ namespace Appium_Wizard
 
         private void applyButton_Click(object sender, EventArgs e)
         {
+            if (!MergeCapabilities(out _, out _, out string error))
+            {
+                MessageBox.Show("Default Capabilities is not valid JSON. Please fix it and try again.\n\n" + error, "Invalid JSON", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
             string currentText = FinalCommandRichTextBox.Text;
             finalCommand = $@"{currentText.Replace("\"", "\"\"")}";
             finalCommand = $@"{finalCommand.Replace("\"\"{", "\"{").Replace("}\"\"", "}\"")}";
@@ -237,7 +282,7 @@ namespace Appium_Wizard
             // Save skip options
             try
             {
-                Database.UpdateDataIntoSkipOptionsTable(serverNumber, GetSkipOptionsString());
+                Database.UpdateDataIntoSkipOptionsTable(serverNumber, GetSelectedOptionsString());
             }
             catch (Exception)
             {
@@ -275,6 +320,8 @@ namespace Appium_Wizard
 
         private void resetButton_Click(object sender, EventArgs e)
         {
+            CheckOptions(capabilitiesList, _ => false);
+            CheckOptions(serverArgsList, _ => false);
             ServerArgsRichTextBox.Text = "--allow-cors --allow-insecure=adb_shell";
             DefaultCapabilitiesRichTextBox.Text = "";
             FinalCommandRichTextBox.Text = $@"appium --port {portNumber} {ServerArgsRichTextBox.Text}" + $@" -dc ""{{""appium:webDriverAgentUrl"":""http://localhost:webDriverAgentProxyPort""}}""";

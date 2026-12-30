@@ -19,3 +19,10 @@ This project interacts with the following third-party tools:
 ### scrcpy  
   - License: Apache License 2.0  
   - https://github.com/Genymobile/scrcpy
+
+### FFmpeg
+  - License: LGPL-3.0-or-later
+  - https://ffmpeg.org
+  - Bundled version: n7.1-62-gb168ed9b14 (shared build), invoked as an external executable
+  - Source: https://github.com/FFmpeg/FFmpeg/commit/b168ed9b14
+  - Build scripts (appears to be a BtbN build): https://github.com/BtbN/FFmpeg-Builds

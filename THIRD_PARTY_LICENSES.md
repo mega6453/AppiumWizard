@@ -95,10 +95,11 @@ License texts are in `Resources\Licenses` in the installed app (`Appium Wizard/R
   - https://infozip.sourceforge.net
   - License text: Info-ZIP.txt
 
-### Android SDK tools (adb, aapt, aapt2, zipalign, apksigner)
+### Android SDK tools (adb, AdbWinApi.dll, AdbWinUsbApi.dll, aapt, aapt2, zipalign, apksigner)
   - License: Apache-2.0
   - https://android.googlesource.com
   - License text: Android-Apache-2.0.txt
+  - Notices: Android-platform-tools-NOTICE.txt (platform-tools 34.0.3: adb and its DLLs), Android-build-tools-NOTICE.txt (from build-tools 35.0.0; the bundled aapt, aapt2, zipalign and apksigner are from a different release)
 
 ### SDL2
   - License: zlib

@@ -890,6 +890,7 @@ namespace Appium_Wizard
         private void ScreenControl_FormClosing(object sender, FormClosingEventArgs e)
         {
             sessionLoopStopped = true;
+            _ = screenRecorder?.StopAsync();
             if (useScrcpy)
             {
                 scrcpyEmbedder.Dispose();
@@ -1022,18 +1023,6 @@ namespace Appium_Wizard
                     {
                         Common.KillProcessByPortNumber(MainScreen.udidScreenPort[udid]);
                         MainScreen.udidScreenPort.Remove(udid);
-                    }
-                    if (Common.screenRecordingUDIDProcessId.ContainsKey(udid))
-                    {
-                        Common.KillProcessById(Common.screenRecordingUDIDProcessId[udid]);
-                        Common.screenRecordingUDIDProcess.Remove(udid);
-                        Common.screenRecordingUDIDProcessId.Remove(udid);
-                    }
-                    if (Common.screenRecordingUDIDProcess.ContainsKey(udid))
-                    {
-                        Common.screenRecordingUDIDProcess[udid].Kill();
-                        Common.screenRecordingUDIDProcess.Remove(udid);
-                        Common.screenRecordingUDIDProcessId.Remove(udid);
                     }
                 }
                 catch (Exception)
@@ -2077,57 +2066,87 @@ namespace Appium_Wizard
             });
         }
 
-        bool isRecordingScreen = false;
-        private DateTime recordingStartTime;
-        private const int MinimumRecordingDuration = 30;
+        private ScreenRecorder? screenRecorder;
+        private bool isStartingScreenRecording = false;
+
         private async void recordScreenToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            if (!isRecordingScreen)
+            if (isStartingScreenRecording)
             {
-                recordScreenToolStripMenuItem.Image = Resources.record_inprogress;
-                recordingStartTime = DateTime.Now;
-                isRecordingScreen = true;
-
-                try
-                {
-                    Common common = new Common();
-                    await common.StartScreenRecording(udid, deviceName);
-                }
-                catch (Exception)
-                {
-                    MessageBox.Show("Failed to Record Scren", "Record Screen", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    return;
-                }
-            }
-            else
-            {
-                TimeSpan recordingDuration = DateTime.Now - recordingStartTime;
-                if (recordingDuration.TotalSeconds >= MinimumRecordingDuration)
-                {
-                    recordScreenToolStripMenuItem.Enabled = false;
-                    isRecordingScreen = false;
-                    try
-                    {
-                        Common common = new Common();
-                        await common.StopScreenRecording(udid);
-                    }
-                    catch (Exception)
-                    {
-                    }
-                    recordScreenToolStripMenuItem.Image = Resources.record_button;
-                    recordScreenToolStripMenuItem.Enabled = true;
-                    //MessageBox.Show("Screen Recording saved in Downloads folder.", "Record Screen", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    if (MainScreen.ScreenRecordingNotification)
-                    {
-                        Common.ShowNotification("Record Screen", "Screen Recording saved in Downloads folder.");
-                    }
-                }
-                else
-                {
-                    MessageBox.Show($"Please record for at least {MinimumRecordingDuration} seconds before stopping.", "Record Screen", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                }
+                return;
             }
             GoogleAnalytics.SendEvent("RecordButton_Click");
+            if (screenRecorder != null)
+            {
+                // ShowRecordingResult resets the button once the file is saved.
+                recordScreenToolStripMenuItem.Enabled = false;
+                _ = screenRecorder.StopAsync();
+                return;
+            }
+
+            isStartingScreenRecording = true;
+            recordScreenToolStripMenuItem.Image = Resources.record_inprogress;
+            try
+            {
+                screenRecorder = await StartScreenRecorder();
+            }
+            catch (Exception ex)
+            {
+                Logger.Error(ex, "Failed to start screen recording");
+                recordScreenToolStripMenuItem.Image = Resources.record_button;
+                MessageBox.Show("Failed to Record Screen.\n\n" + ex.Message, "Record Screen", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+            finally
+            {
+                isStartingScreenRecording = false;
+            }
+
+            if (IsDisposed)
+            {
+                _ = screenRecorder.StopAsync();
+            }
+            ShowRecordingResult(screenRecorder);
+        }
+
+        private Task<ScreenRecorder> StartScreenRecorder()
+        {
+            string downloadPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
+            string safeDeviceName = string.Concat(deviceName.Split(Path.GetInvalidFileNameChars())).Replace("'", "").Replace(" ", "_");
+            string timestamp = DateTime.Now.ToString("dd-MMM-yyyy_hh.mm.sstt");
+            string outputPath = Path.Combine(downloadPath, $"Screen_Recording_{safeDeviceName}_{timestamp}");
+            string ffmpegPath = FilesPath.FFMpegFilePath + "ffmpeg.exe";
+
+            if (isAndroid)
+            {
+                return Task.Run(() =>
+                {
+                    string serial = AndroidMethods.GetInstance().EnsureWirelessDeviceConnected(udid);
+                    return ScreenRecorder.StartAndroidAsync(FilesPath.scrcpy, ffmpegPath, serial, outputPath);
+                });
+            }
+            return ScreenRecorder.StartMjpegAsync(ffmpegPath, $"http://{IPAddress}:{screenPort}", outputPath);
+        }
+
+        // Runs whether the user stopped the recording or it ended by itself (device disconnected, window closed).
+        private async void ShowRecordingResult(ScreenRecorder recorder)
+        {
+            string? savedFile = await recorder.Completion;
+            screenRecorder = null;
+            if (!IsDisposed)
+            {
+                recordScreenToolStripMenuItem.Image = Resources.record_button;
+                recordScreenToolStripMenuItem.Enabled = true;
+            }
+
+            if (savedFile == null)
+            {
+                MessageBox.Show("Screen recording failed. No video was saved.", "Record Screen", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            else if (MainScreen.ScreenRecordingNotification)
+            {
+                Common.ShowNotification("Record Screen", "Screen Recording saved in Downloads folder.");
+            }
         }
 
         private async void TakeScreenshotToolStripSplitButton1_ButtonClick(object sender, EventArgs e)

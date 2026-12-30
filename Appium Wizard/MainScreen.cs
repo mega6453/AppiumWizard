@@ -2249,6 +2249,11 @@ namespace Appium_Wizard
                     commonProgress.UpdateStepLabel("Closing Appium Wizard", "Stopping running processes...", 70);
                     Application.DoEvents();
 
+                    // Let screen recordings save their files before their processes get killed
+                    commonProgress.UpdateStepLabel("Closing Appium Wizard", "Saving screen recordings...", 75);
+                    Application.DoEvents();
+                    await Task.WhenAny(ScreenRecorder.StopAllAsync(), Task.Delay(30000));
+
                     // Clear server URL loaded tracking
                     serverUrlLoaded.Clear();
                     foreach (var item in runningProcesses)

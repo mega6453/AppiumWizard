@@ -141,7 +141,7 @@
             // 
             comboBoxActions.DropDownStyle = ComboBoxStyle.DropDownList;
             comboBoxActions.FormattingEnabled = true;
-            comboBoxActions.Items.AddRange(new object[] { "Set Device", "Click Element", "Click on coordinates", "Send Text", "Send Text With Random Values", "Send Text Without Element", "Wait for element visible", "Wait for element to vanish", "Sleep", "Install App", "Launch App", "Kill App", "Uninstall App", "Take Screenshot", "Device Action" });
+            comboBoxActions.Items.AddRange(new object[] { "Set Device", "Click Element", "Click on coordinates", "Long press on coordinates", "Swipe on coordinates", "Drag and drop on coordinates", "Send Text", "Send Text With Random Values", "Send Text Without Element", "Wait for element visible", "Wait for element to vanish", "Sleep", "Install App", "Launch App", "Kill App", "Uninstall App", "Take Screenshot", "Device Action" });
             comboBoxActions.Location = new Point(439, 14);
             comboBoxActions.Name = "comboBoxActions";
             comboBoxActions.Size = new Size(205, 23);

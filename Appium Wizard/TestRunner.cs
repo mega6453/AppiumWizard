@@ -72,6 +72,17 @@ namespace Appium_Wizard
                     properties.Add("X", "");
                     properties.Add("Y", "");
                     break;
+                case "Long press on coordinates":
+                    properties.Add("X", "");
+                    properties.Add("Y", "");
+                    break;
+                case "Swipe on coordinates":
+                case "Drag and drop on coordinates":
+                    properties.Add("X", "");
+                    properties.Add("Y", "");
+                    properties.Add("End X", "");
+                    properties.Add("End Y", "");
+                    break;
                 case "Send Text":
                     properties.Add("XPath", "");
                     properties.Add("Text to Enter", "");
@@ -691,6 +702,57 @@ namespace Appium_Wizard
                             AppendToHtmlReport(clickCoordCommand, clickCoordResponse);
                             break;
 
+                        case "Long press on coordinates":
+                            int longPressX = int.Parse(properties["X"]);
+                            int longPressY = int.Parse(properties["Y"]);
+                            string longPressCommand = $"Long press at coordinates X={longPressX},Y={longPressY}";
+                            UpdateScreenControl(longPressCommand);
+                            string longPressResponse = "-";
+                            if (isAndroid)
+                            {
+                                AndroidMethods.GetInstance().LongPress(selectedUDID, longPressX, longPressY);
+                            }
+                            else
+                            {
+                                longPressResponse = iOSAPIMethods.LongPress(URL, sessionId, longPressX, longPressY);
+                            }
+                            AppendToHtmlReport(longPressCommand, longPressResponse);
+                            break;
+
+                        case "Swipe on coordinates":
+                        case "Drag and drop on coordinates":
+                            int startX = int.Parse(properties["X"]);
+                            int startY = int.Parse(properties["Y"]);
+                            int endX = int.Parse(properties["End X"]);
+                            int endY = int.Parse(properties["End Y"]);
+                            bool isDrag = actionType == "Drag and drop on coordinates";
+                            string moveCommand = $"{(isDrag ? "Drag and drop" : "Swipe")} from X={startX},Y={startY} to X={endX},Y={endY}";
+                            UpdateScreenControl(moveCommand);
+                            if (isAndroid)
+                            {
+                                if (isDrag)
+                                {
+                                    await AndroidAPIMethods.DragDrop(selectedUDID, sessionId, port, startX, startY, endX, endY);
+                                }
+                                else
+                                {
+                                    AndroidMethods.GetInstance().SwipeForScreenControl(selectedUDID, startX, startY, endX, endY, 300);
+                                }
+                            }
+                            else
+                            {
+                                if (isDrag)
+                                {
+                                    iOSAPIMethods.DragDrop(URL, sessionId, startX, startY, endX, endY);
+                                }
+                                else
+                                {
+                                    iOSAPIMethods.Swipe(URL, sessionId, startX, startY, endX, endY, 300);
+                                }
+                            }
+                            AppendToHtmlReport(moveCommand, "-");
+                            break;
+
                         case "Send Text":
                             int sendTextTimeout = int.TryParse(properties["Wait For Element Visible (ms)"], out var sendTextParsedTimeout) ? sendTextParsedTimeout : 0;
                             string sendTextCommand = "Send Text " + properties["Text to Enter"] + " to " + properties["XPath"] + " | timeout:" + sendTextTimeout;
@@ -1012,6 +1074,12 @@ namespace Appium_Wizard
                     return $"Click element at {properties["XPath"]} , timeout: {properties["Wait For Element Visible (ms)"]} ms.";
                 case "Click on coordinates":
                     return $"Click at coordinates X={properties["X"]},Y={properties["Y"]}";
+                case "Long press on coordinates":
+                    return $"Long press at coordinates X={properties["X"]},Y={properties["Y"]}";
+                case "Swipe on coordinates":
+                    return $"Swipe from X={properties["X"]},Y={properties["Y"]} to X={properties["End X"]},Y={properties["End Y"]}";
+                case "Drag and drop on coordinates":
+                    return $"Drag and drop from X={properties["X"]},Y={properties["Y"]} to X={properties["End X"]},Y={properties["End Y"]}";
                 case "Set Device":
                     return $"Set device to {properties["Device Name"]}";
                 case "Wait for element visible":
@@ -1555,8 +1623,10 @@ namespace Appium_Wizard
                 { "App BundleId(iOS)/Activity(Android)", "Provide the bundle ID for iOS app, Activity name for the Android app to be launched." },
                 { "App Package", "Provide the package name of the app to be killed or uninstalled." },
                 { "Action", "Specify the device action to perform.\n\nNote: Not all operations supported in all OS." },
-                { "X", "Enter the X Coordinate for the click location" },
-                { "Y", "Enter the Y Coordinate for the click location" }
+                { "X", "Enter the X Coordinate for the click, long press or start of a swipe/drag" },
+                { "Y", "Enter the Y Coordinate for the click, long press or start of a swipe/drag" },
+                { "End X", "Enter the X Coordinate where the swipe/drag ends" },
+                { "End Y", "Enter the Y Coordinate where the swipe/drag ends" }
             };
 
         private async void repeatDurationButton_Click(object sender, EventArgs e)

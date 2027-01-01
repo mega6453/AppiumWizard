@@ -108,7 +108,7 @@ namespace Appium_Wizard
         public ScreenControl(string os, string Version, string udid, int width, int height, string session, string selectedDeviceName, int proxyPort, int screenPort, string deviceModel, bool useScrcpy = true)
         {
             InitializeComponent();
-            SetInspectorMenuToolTip();
+            SetInspectorToolTip();
             this.OSType = os;
             this.OSVersion = Version;
             this.udid = udid;
@@ -469,7 +469,7 @@ namespace Appium_Wizard
             launchSettingsToolStripMenuItem.Enabled = enable;
             MoreToolStripButton.Enabled = enable;
             recordScreenToolStripMenuItem.Enabled = enable;
-            objectSpyButton.Enabled = enable;
+            inspectorButton.Enabled = enable;
             recentToolStripMenuItem.Enabled = enable;
             RecordAndStopRecordingSteps.Enabled = enable;
         }
@@ -2313,18 +2313,18 @@ namespace Appium_Wizard
         }
 
         // Tooltip is applied in code so the designer file stays untouched.
-        private void SetInspectorMenuToolTip()
+        private void SetInspectorToolTip()
         {
-            appiumInspectorToolStripMenuItem.ToolTipText = Common.InspectorButtonToolTip;
+            inspectorButton.ToolTipText = Common.InspectorButtonToolTip;
         }
 
-        private async void appiumInspectorToolStripMenuItem_Click(object sender, EventArgs e)
+        private async void inspectorButton_ButtonClick(object sender, EventArgs e)
         {
             GoogleAnalytics.SendEvent("appiumInspectorToolStripMenuItem_Click_ScreenControl", OSType);
             await Common.OpenDeviceInInspector(Common.BuildDeviceCapabilities(OSType, OSVersion, udid), udid);
         }
 
-        private void objectSpyButton_ButtonClick(object sender, EventArgs e)
+        private void objectSpyToolStripMenuItem_Click(object sender, EventArgs e)
         {
             Object_Spy object_Spy = new Object_Spy(OSType, proxyPort, width, height, sessionId, deviceName, udid);
             object_Spy.Show();

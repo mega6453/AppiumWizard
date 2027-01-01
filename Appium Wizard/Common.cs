@@ -1665,7 +1665,7 @@ namespace Appium_Wizard
             }
         }
 
-        // Shared by the MainScreen button and the ScreenControl menu item that call OpenDeviceInInspector.
+        // Shared by the MainScreen and ScreenControl buttons that call OpenDeviceInInspector.
         public const string InspectorButtonToolTip =
             "Opens the device in Appium Inspector. Attaches to the running session if there is one, otherwise starts a new session.\n\n" +
             "To keep an attached session running, click \"Detach from Session\" (plug icon) in Inspector before closing the tab. " +

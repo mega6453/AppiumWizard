@@ -65,8 +65,8 @@
             TakeScreenshotToolStripSplitButton1 = new ToolStripSplitButton();
             recordScreenToolStripMenuItem = new ToolStripMenuItem();
             toolStripButton1 = new ToolStripSeparator();
-            objectSpyButton = new ToolStripSplitButton();
-            appiumInspectorToolStripMenuItem = new ToolStripMenuItem();
+            inspectorButton = new ToolStripSplitButton();
+            objectSpyToolStripMenuItem = new ToolStripMenuItem();
             statusStrip1 = new StatusStrip();
             toolStripStatusLabel = new ToolStripStatusLabel();
             ((System.ComponentModel.ISupportInitialize)ScreenWebView).BeginInit();
@@ -98,7 +98,7 @@
             toolStrip1.BackColor = SystemColors.ControlLightLight;
             toolStrip1.Dock = DockStyle.Bottom;
             toolStrip1.ImageScalingSize = new Size(24, 24);
-            toolStrip1.Items.AddRange(new ToolStripItem[] { AlwaysOnTopToolStripButton, toolStripSplitButton1, navigationHomeSplitButton, MoreToolStripButton, RecordAndStopRecordingSteps, TakeScreenshotToolStripSplitButton1, toolStripButton1, objectSpyButton });
+            toolStrip1.Items.AddRange(new ToolStripItem[] { AlwaysOnTopToolStripButton, toolStripSplitButton1, navigationHomeSplitButton, MoreToolStripButton, RecordAndStopRecordingSteps, TakeScreenshotToolStripSplitButton1, toolStripButton1, inspectorButton });
             toolStrip1.LayoutStyle = ToolStripLayoutStyle.HorizontalStackWithOverflow;
             toolStrip1.Location = new Point(0, 346);
             toolStrip1.Name = "toolStrip1";
@@ -400,25 +400,25 @@
             toolStripButton1.Name = "toolStripButton1";
             toolStripButton1.Size = new Size(6, 31);
             // 
-            // objectSpyButton
+            // inspectorButton
             // 
-            objectSpyButton.Alignment = ToolStripItemAlignment.Right;
-            objectSpyButton.DisplayStyle = ToolStripItemDisplayStyle.Image;
-            objectSpyButton.DropDownItems.AddRange(new ToolStripItem[] { appiumInspectorToolStripMenuItem });
-            objectSpyButton.Image = Appium_Wizard.Properties.Resources.search;
-            objectSpyButton.ImageTransparentColor = Color.Magenta;
-            objectSpyButton.Name = "objectSpyButton";
-            objectSpyButton.Size = new Size(40, 28);
-            objectSpyButton.Text = "Object Spy";
-            objectSpyButton.ButtonClick += objectSpyButton_ButtonClick;
+            inspectorButton.Alignment = ToolStripItemAlignment.Right;
+            inspectorButton.DisplayStyle = ToolStripItemDisplayStyle.Image;
+            inspectorButton.DropDownItems.AddRange(new ToolStripItem[] { objectSpyToolStripMenuItem });
+            inspectorButton.Image = Appium_Wizard.Properties.Resources.appiuminspectoricon;
+            inspectorButton.ImageTransparentColor = Color.Magenta;
+            inspectorButton.Name = "inspectorButton";
+            inspectorButton.Size = new Size(40, 28);
+            inspectorButton.Text = "Appium Inspector";
+            inspectorButton.ButtonClick += inspectorButton_ButtonClick;
             // 
-            // appiumInspectorToolStripMenuItem
+            // objectSpyToolStripMenuItem
             // 
-            appiumInspectorToolStripMenuItem.Image = Appium_Wizard.Properties.Resources.appiuminspectoricon;
-            appiumInspectorToolStripMenuItem.Name = "appiumInspectorToolStripMenuItem";
-            appiumInspectorToolStripMenuItem.Size = new Size(177, 30);
-            appiumInspectorToolStripMenuItem.Text = "Appium Inspector";
-            appiumInspectorToolStripMenuItem.Click += appiumInspectorToolStripMenuItem_Click;
+            objectSpyToolStripMenuItem.Image = Appium_Wizard.Properties.Resources.search;
+            objectSpyToolStripMenuItem.Name = "objectSpyToolStripMenuItem";
+            objectSpyToolStripMenuItem.Size = new Size(177, 30);
+            objectSpyToolStripMenuItem.Text = "Object Spy";
+            objectSpyToolStripMenuItem.Click += objectSpyToolStripMenuItem_Click;
             // 
             // statusStrip1
             // 
@@ -511,7 +511,7 @@
         private ToolStripSeparator toolStripSplitButton1;
         private ToolStripSeparator toolStripButton1;
         private ToolStripMenuItem viewDeviceLogsToolStripMenuItem;
-        private ToolStripSplitButton objectSpyButton;
-        private ToolStripMenuItem appiumInspectorToolStripMenuItem;
+        private ToolStripSplitButton inspectorButton;
+        private ToolStripMenuItem objectSpyToolStripMenuItem;
     }
 }

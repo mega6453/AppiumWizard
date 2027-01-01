@@ -1472,7 +1472,7 @@ namespace Appium_Wizard
             }
         }
 
-        public async static void DragDrop(string udid, string sessionId, int port, int startX, int startY, int endX, int endY, int speed=1000)
+        public async static Task DragDrop(string udid, string sessionId, int port, int startX, int startY, int endX, int endY, int speed=1000)
         {
             try
             {

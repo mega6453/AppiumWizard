@@ -32,6 +32,8 @@ namespace Appium_Wizard
         public bool isAndroid;
         private List<ScreenAction> recordedActions = new List<ScreenAction>();
         private bool isRecordingSteps = false;
+        private DateTime? lastRecordedActionTime;
+        private const int MinRecordedDelayMs = 500; // Shorter pauses are not worth saving as a wait
         public string sessionURL = string.Empty;
         public int screenDensity = 0;
         public string deviceSerialNumber;
@@ -518,15 +520,6 @@ namespace Appium_Wizard
                 pressStartTime = DateTime.Now;
                 pressX = pressStartPoint.X;
                 pressY = pressStartPoint.Y;
-                if (isRecordingSteps)
-                {
-                    recordedActions.Add(new ScreenAction
-                    {
-                        ActionType = "Click on coordinates",
-                        X = pressX,
-                        Y = pressY
-                    });
-                }
             }
         }
 
@@ -550,6 +543,22 @@ namespace Appium_Wizard
 
                 // Calculate distance moved (Euclidean)
                 double distance = Math.Sqrt(deltaX * deltaX + deltaY * deltaY);
+
+                if (e.Button == MouseButtons.Left)
+                {
+                    bool isStationary = distance < swipeThreshold;
+                    string gesture = isStationary
+                        ? (pressDuration >= longPressThresholdMs ? "Long press on coordinates" : "Click on coordinates")
+                        : (pressDuration >= dragDropThresholdMs ? "Drag and drop on coordinates" : "Swipe on coordinates");
+                    RecordAction(new ScreenAction
+                    {
+                        ActionType = gesture,
+                        X = pressX,
+                        Y = pressY,
+                        EndX = moveToX,
+                        EndY = moveToY
+                    }, pressStartTime);
+                }
 
                 if (distance < swipeThreshold)
                 {
@@ -607,7 +616,7 @@ namespace Appium_Wizard
                         {
                             await Task.Run(() =>
                             {
-                                AndroidAPIMethods.DragDrop(udid, sessionId, proxyPort, pressX, pressY, moveToX, moveToY, speed: 1000);
+                                return AndroidAPIMethods.DragDrop(udid, sessionId, proxyPort, pressX, pressY, moveToX, moveToY, speed: 1000);
                             });
                             GoogleAnalytics.SendEvent("DragDrop_Screen", "Android");
                         }
@@ -655,14 +664,11 @@ namespace Appium_Wizard
             try
             {
                 string text = e.KeyChar.ToString();
-                if (isRecordingSteps)
+                RecordAction(new ScreenAction
                 {
-                    recordedActions.Add(new ScreenAction
-                    {
-                        ActionType = "Send Text Without Element",
-                        Text = text
-                    });
-                }
+                    ActionType = "Send Text Without Element",
+                    Text = text
+                }, DateTime.Now);
                 if (OSType.Equals("iOS"))
                 {
                     await Task.Run(() =>
@@ -796,13 +802,7 @@ namespace Appium_Wizard
 
         private async void HomeButton_Click(object sender, EventArgs e)
         {
-            if (isRecordingSteps)
-            {
-                recordedActions.Add(new ScreenAction
-                {
-                    ActionType = "Home",
-                });
-            }
+            RecordAction(new ScreenAction { ActionType = "Home" }, DateTime.Now);
 
             await Task.Run(() =>
             {
@@ -820,13 +820,7 @@ namespace Appium_Wizard
         }
         private async void BackButton_Click(object sender, EventArgs e)
         {
-            if (isRecordingSteps)
-            {
-                recordedActions.Add(new ScreenAction
-                {
-                    ActionType = "Back",
-                });
-            }
+            RecordAction(new ScreenAction { ActionType = "Back" }, DateTime.Now);
             await Task.Run(() =>
             {
                 AndroidMethods.GetInstance().Back(udid);
@@ -890,6 +884,7 @@ namespace Appium_Wizard
         private void ScreenControl_FormClosing(object sender, FormClosingEventArgs e)
         {
             sessionLoopStopped = true;
+            stopExecution = true; // Stop any steps playback still running
             _ = screenRecorder?.StopAsync();
             if (useScrcpy)
             {
@@ -1291,13 +1286,41 @@ namespace Appium_Wizard
             }
         }
 
+        private void RecordAction(ScreenAction action, DateTime startedAt)
+        {
+            if (!isRecordingSteps)
+            {
+                return;
+            }
+            if (lastRecordedActionTime.HasValue)
+            {
+                int delay = (int)(startedAt - lastRecordedActionTime.Value).TotalMilliseconds;
+                if (delay >= MinRecordedDelayMs)
+                {
+                    action.DelayBefore = delay;
+                }
+            }
+            recordedActions.Add(action);
+            lastRecordedActionTime = DateTime.Now;
+        }
+
         private void SaveRecordedStepsToJson(string filePath)
         {
             try
             {
                 // Transform the recorded actions into the desired format
-                var formattedActions = recordedActions.Select(action =>
+                var formattedActions = recordedActions.SelectMany(action =>
                 {
+                    var items = new List<Dictionary<string, object>>();
+                    if (action.DelayBefore > 0)
+                    {
+                        items.Add(new Dictionary<string, object>
+                        {
+                            { "Item1", "Sleep" },
+                            { "Item2", new Dictionary<string, object> { { "Duration (ms)", action.DelayBefore } } }
+                        });
+                    }
+
                     var item = new Dictionary<string, object>();
 
                     switch (action.ActionType)
@@ -1316,6 +1339,27 @@ namespace Appium_Wizard
                                             {
                                                 { "X", action.X},
                                                 { "Y", action.Y}
+                                            };
+                            break;
+
+                        case "Long press on coordinates":
+                            item["Item1"] = action.ActionType;
+                            item["Item2"] = new Dictionary<string, object>
+                                            {
+                                                { "X", action.X},
+                                                { "Y", action.Y}
+                                            };
+                            break;
+
+                        case "Swipe on coordinates":
+                        case "Drag and drop on coordinates":
+                            item["Item1"] = action.ActionType;
+                            item["Item2"] = new Dictionary<string, object>
+                                            {
+                                                { "X", action.X},
+                                                { "Y", action.Y},
+                                                { "End X", action.EndX},
+                                                { "End Y", action.EndY}
                                             };
                             break;
 
@@ -1347,7 +1391,8 @@ namespace Appium_Wizard
                             break;
                     }
 
-                    return item;
+                    items.Add(item);
+                    return items;
                 }).ToList();
 
                 // Serialize the formatted actions to JSON
@@ -1384,25 +1429,11 @@ namespace Appium_Wizard
                 stopExecution = true;
                 return;
             }
-            //playStepsToolStripMenuItem.Enabled = false;
-            playStepsWithDurationToolStripMenuItem.Enabled = false;
-            playStepsWithRepetitionsToolStripMenuItem.Enabled = false;
-            playStepsToolStripMenuItem.Image = Resources.stop_button;
-            playStepsToolStripMenuItem.Text = "Stop execution";
-            isPlaying = true;
-            await Task.Run(() =>
+            if (await RunPlayback(playStepsToolStripMenuItem, ExecuteRecordedActions))
             {
-                ExecuteRecordedActions();
-            });
-            isPlaying = false;
-            stopExecution = false;
-            MessageBox.Show("Steps playback completed.", "Play Steps", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            GoogleAnalytics.SendEvent("Steps playback completed", OSType);
-            playStepsToolStripMenuItem.Enabled = true;
-            playStepsWithRepetitionsToolStripMenuItem.Enabled = true;
-            playStepsWithDurationToolStripMenuItem.Enabled = true;
-            playStepsToolStripMenuItem.Image = Resources.play;
-            playStepsToolStripMenuItem.Text = "Play Steps";
+                MessageBox.Show("Steps playback completed.", "Play Steps", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                GoogleAnalytics.SendEvent("Steps playback completed", OSType);
+            }
         }
 
         private async void playStepsWithRepetitionsToolStripMenuItem_Click(object sender, EventArgs e)
@@ -1437,12 +1468,7 @@ namespace Appium_Wizard
                 return;
             }
 
-            playStepsToolStripMenuItem.Enabled = false;
-            playStepsWithDurationToolStripMenuItem.Enabled = false;
-            playStepsWithRepetitionsToolStripMenuItem.Image = Resources.stop_button;
-            playStepsWithRepetitionsToolStripMenuItem.Text = "Stop execution";
-            isPlaying = true;
-            await Task.Run(() =>
+            bool completed = await RunPlayback(playStepsWithRepetitionsToolStripMenuItem, () =>
             {
                 for (int i = 0; i < repetitions; i++)
                 {
@@ -1454,16 +1480,11 @@ namespace Appium_Wizard
                     ExecuteRecordedActions();
                 }
             });
-            isPlaying = false;
-            stopExecution = false;
-            MessageBox.Show($"Steps playback completed ({repetitions} repetition(s)).", "Play Steps", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            GoogleAnalytics.SendEvent($"Steps playback completed with {repetitions} repetitions", OSType);
-
-            playStepsToolStripMenuItem.Enabled = true;
-            playStepsWithRepetitionsToolStripMenuItem.Enabled = true;
-            playStepsWithDurationToolStripMenuItem.Enabled = true;
-            playStepsWithRepetitionsToolStripMenuItem.Image = Resources.play;
-            playStepsWithRepetitionsToolStripMenuItem.Text = "Play Steps (Repetitions)";
+            if (completed)
+            {
+                MessageBox.Show($"Steps playback completed ({repetitions} repetition(s)).", "Play Steps", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                GoogleAnalytics.SendEvent($"Steps playback completed with {repetitions} repetitions", OSType);
+            }
         }
 
         private async void playStepsWithDurationToolStripMenuItem_Click(object sender, EventArgs e)
@@ -1498,17 +1519,10 @@ namespace Appium_Wizard
                 return;
             }
 
-            playStepsToolStripMenuItem.Enabled = false;
-            playStepsWithRepetitionsToolStripMenuItem.Enabled = false;
-            playStepsWithDurationToolStripMenuItem.Image = Resources.stop_button;
-            playStepsWithDurationToolStripMenuItem.Text = "Stop execution";
-            isPlaying = true;
-
             int executionCount = 0;
-            await Task.Run(() =>
+            bool completed = await RunPlayback(playStepsWithDurationToolStripMenuItem, () =>
             {
-                var startTime = DateTime.Now;
-                var endTime = startTime.AddSeconds(durationSeconds);
+                var endTime = DateTime.Now.AddSeconds(durationSeconds);
 
                 while (DateTime.Now < endTime)
                 {
@@ -1520,68 +1534,178 @@ namespace Appium_Wizard
                     executionCount++;
                 }
             });
-            isPlaying = false;
-            stopExecution = false;
-            MessageBox.Show($"Steps playback completed ({executionCount} execution(s) in {durationSeconds} seconds).", "Play Steps", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            GoogleAnalytics.SendEvent($"Steps playback completed with {durationSeconds}s duration", OSType);
+            if (completed)
+            {
+                MessageBox.Show($"Steps playback completed ({executionCount} execution(s) in {durationSeconds} seconds).", "Play Steps", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                GoogleAnalytics.SendEvent($"Steps playback completed with {durationSeconds}s duration", OSType);
+            }
+        }
 
-            playStepsToolStripMenuItem.Enabled = true;
-            playStepsWithRepetitionsToolStripMenuItem.Enabled = true;
-            playStepsWithDurationToolStripMenuItem.Enabled = true;
-            playStepsWithDurationToolStripMenuItem.Image = Resources.play;
-            playStepsWithDurationToolStripMenuItem.Text = "Play Steps (Duration)";
+        // Runs the playback with the chosen menu item acting as the Stop button, and always restores the menu.
+        // Returns false if a step failed or the window was closed, so no completion message should be shown.
+        private async Task<bool> RunPlayback(ToolStripMenuItem activeItem, Action playback)
+        {
+            var playItems = new[] { playStepsToolStripMenuItem, playStepsWithRepetitionsToolStripMenuItem, playStepsWithDurationToolStripMenuItem };
+            string idleText = activeItem.Text;
+            foreach (var item in playItems)
+            {
+                item.Enabled = item == activeItem;
+            }
+            activeItem.Image = Resources.stop_button;
+            activeItem.Text = "Stop execution";
+            isPlaying = true;
+            try
+            {
+                await Task.Run(playback);
+                return !IsDisposed;
+            }
+            catch (Exception ex)
+            {
+                Logger.Error(ex, "Steps playback failed");
+                if (!IsDisposed)
+                {
+                    MessageBox.Show(ex.Message, "Play Steps", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+                return false;
+            }
+            finally
+            {
+                isPlaying = false;
+                stopExecution = false;
+                foreach (var item in playItems)
+                {
+                    item.Enabled = true;
+                }
+                activeItem.Image = Resources.play;
+                activeItem.Text = idleText;
+            }
         }
 
         private void ExecuteRecordedActions()
         {
-            foreach (var action in recordedActions)
+            // Index 0 is the "Set Device" entry, so the index matches the step number.
+            for (int step = 0; step < recordedActions.Count; step++)
             {
+                var action = recordedActions[step];
+                WaitUnlessStopped(action.DelayBefore);
                 if (stopExecution)
                 {
                     break;
                 }
-                switch (action.ActionType)
+                try
                 {
-                    case "Click on coordinates":
-                        if (isAndroid)
-                        {
-                            AndroidMethods.GetInstance().Tap(udid, action.X, action.Y);
-                        }
-                        else
-                        {
-                            iOSAPIMethods.Tap(URL, sessionId, action.X, action.Y);
-                        }
-                        break;
-
-                    case "Send Text Without Element":
-                        if (isAndroid)
-                        {
-                            AndroidMethods.GetInstance().SendText(udid, action.Text);
-                        }
-                        else
-                        {
-                            iOSAPIMethods.SendText(URL, sessionId, action.Text);
-                        }
-                        break;
-
-                    case "Home":
-                        if (isAndroid)
-                        {
-                            AndroidMethods.GetInstance().GoToHome(udid);
-                        }
-                        else
-                        {
-                            iOSAPIMethods.GoToHome(proxyPort);
-                        }
-                        break;
-
-                    case "Back":
-                        if (isAndroid)
-                        {
-                            AndroidMethods.GetInstance().Back(udid);
-                        }
-                        break;
+                    ExecuteRecordedAction(action);
                 }
+                catch (Exception ex)
+                {
+                    throw new InvalidOperationException($"Step {step} ({action.ActionType}) failed: {ex.Message}", ex);
+                }
+            }
+        }
+
+        private void WaitUnlessStopped(int milliseconds)
+        {
+            var timer = Stopwatch.StartNew();
+            while (!stopExecution && timer.ElapsedMilliseconds < milliseconds)
+            {
+                Thread.Sleep((int)Math.Min(100, Math.Max(1, milliseconds - timer.ElapsedMilliseconds)));
+            }
+        }
+
+        // The device methods mostly swallow their errors, so check the connection and responses here.
+        private void ExecuteRecordedAction(ScreenAction action)
+        {
+            if (action.ActionType == "Set Device")
+            {
+                return;
+            }
+            if (connectionLost || sessionId == "nosession")
+            {
+                throw new InvalidOperationException("The connection to the device is lost.");
+            }
+
+            switch (action.ActionType)
+            {
+                case "Click on coordinates":
+                    if (isAndroid)
+                    {
+                        AndroidMethods.GetInstance().Tap(udid, action.X, action.Y);
+                    }
+                    else
+                    {
+                        EnsureSucceeded(iOSAPIMethods.Tap(URL, sessionId, action.X, action.Y));
+                    }
+                    break;
+
+                case "Long press on coordinates":
+                    if (isAndroid)
+                    {
+                        AndroidMethods.GetInstance().LongPress(udid, action.X, action.Y);
+                    }
+                    else
+                    {
+                        EnsureSucceeded(iOSAPIMethods.LongPress(URL, sessionId, action.X, action.Y));
+                    }
+                    break;
+
+                case "Swipe on coordinates":
+                    if (isAndroid)
+                    {
+                        AndroidMethods.GetInstance().SwipeForScreenControl(udid, action.X, action.Y, action.EndX, action.EndY, 300);
+                    }
+                    else
+                    {
+                        iOSAPIMethods.Swipe(URL, sessionId, action.X, action.Y, action.EndX, action.EndY, 300);
+                    }
+                    break;
+
+                case "Drag and drop on coordinates":
+                    if (isAndroid)
+                    {
+                        AndroidAPIMethods.DragDrop(udid, sessionId, proxyPort, action.X, action.Y, action.EndX, action.EndY).GetAwaiter().GetResult();
+                    }
+                    else
+                    {
+                        iOSAPIMethods.DragDrop(URL, sessionId, action.X, action.Y, action.EndX, action.EndY);
+                    }
+                    break;
+
+                case "Send Text Without Element":
+                    if (isAndroid)
+                    {
+                        AndroidMethods.GetInstance().SendText(udid, action.Text);
+                    }
+                    else
+                    {
+                        EnsureSucceeded(iOSAPIMethods.SendText(URL, sessionId, action.Text));
+                    }
+                    break;
+
+                case "Home":
+                    if (isAndroid)
+                    {
+                        AndroidMethods.GetInstance().GoToHome(udid);
+                    }
+                    else
+                    {
+                        iOSAPIMethods.GoToHome(proxyPort);
+                    }
+                    break;
+
+                case "Back":
+                    if (isAndroid)
+                    {
+                        AndroidMethods.GetInstance().Back(udid);
+                    }
+                    break;
+            }
+        }
+
+        private static void EnsureSucceeded(string status)
+        {
+            if (status != "OK")
+            {
+                throw new InvalidOperationException("The device did not accept the command (" + (string.IsNullOrEmpty(status) ? "no response" : status) + ").");
             }
         }
 
@@ -1592,11 +1716,17 @@ namespace Appium_Wizard
                 MessageBox.Show("Record and playback feature supported only with UiAutomator2 screen mirroring for now.\n\nClose this screen mirroring window. Go to Settings -> Android Screen Mirroring -> Use UiAutomator2 -> Open device -> Try Recording again.", "", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
+            if (isPlaying)
+            {
+                MessageBox.Show("Playback is in progress. Please stop the playback and then record.", "Record Steps", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
             isRecordingSteps = !isRecordingSteps;
             if (isRecordingSteps)
             {
                 RecordAndStopRecordingSteps.Image = Resources.RecordStepsGif;
                 recordedActions.Clear();
+                lastRecordedActionTime = null;
                 recordedActions.Add(new ScreenAction
                 {
                     ActionType = "Set Device",
@@ -2012,13 +2142,7 @@ namespace Appium_Wizard
 
         private async void backToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            if (isRecordingSteps)
-            {
-                recordedActions.Add(new ScreenAction
-                {
-                    ActionType = "Back",
-                });
-            }
+            RecordAction(new ScreenAction { ActionType = "Back" }, DateTime.Now);
             await Task.Run(() =>
             {
                 AndroidMethods.GetInstance().Back(udid);
@@ -2052,13 +2176,7 @@ namespace Appium_Wizard
 
         private async void navigationHomeSplitButton_ButtonClick(object sender, EventArgs e)
         {
-            if (isRecordingSteps)
-            {
-                recordedActions.Add(new ScreenAction
-                {
-                    ActionType = "Home",
-                });
-            }
+            RecordAction(new ScreenAction { ActionType = "Home" }, DateTime.Now);
 
             await Task.Run(() =>
             {
@@ -2338,6 +2456,9 @@ namespace Appium_Wizard
         public string ActionType { get; set; } // "tap", "swipe", "sendkeys"
         public int X { get; set; }
         public int Y { get; set; }
+        public int EndX { get; set; } // For swipe and drag and drop
+        public int EndY { get; set; }
+        public int DelayBefore { get; set; } // Pause before this action, in milliseconds
         public string Text { get; set; } // For send keys
     }
 

@@ -776,6 +776,20 @@ namespace Appium_Wizard
             }
         }
 
+        private static string GetiOSConnectionType(string udid, string savedConnection)
+        {
+            var deviceInfo = iOSMethods.GetInstance().GetDeviceInformation(udid);
+            if (deviceInfo.ContainsKey("HostAttached"))
+            {
+                return iOSMethods.iOSConnectedVia((bool)deviceInfo["HostAttached"]);
+            }
+            if (deviceInfo.ContainsKey("ConnectionType"))
+            {
+                return deviceInfo["ConnectionType"]?.ToString() ?? "";
+            }
+            return savedConnection;
+        }
+
         public void RefreshDeviceListView()
         {
             try
@@ -788,12 +802,16 @@ namespace Appium_Wizard
                     listView1.Items.Clear();
                     foreach (var device in devicesList)
                     {
+                        // The connection is detected live, as the saved one can be out of date or empty.
+                        string connection = "";
                         if (device["OS"].Equals("Android"))
                         {
                             var connectedList = AndroidMethods.GetInstance().GetListOfDevicesUDID();
                             if (connectedList.Contains(device["UDID"]) | connectedList.Contains(device["IPAddress"]))
                             {
                                 status = "Online";
+                                // adb lists a USB device by its serial and a wireless one by its address.
+                                connection = connectedList.Contains(device["UDID"]) ? "USB" : "Wi-Fi";
                             }
                             else
                             {
@@ -806,14 +824,13 @@ namespace Appium_Wizard
                             if (connectedList.Contains(device["UDID"]))
                             {
                                 status = "Online";
+                                connection = GetiOSConnectionType(device["UDID"], device["Connection"]);
                             }
                             else
                             {
                                 status = "Offline";
                             }
                         }
-                        // The saved connection is the last one seen, so don't show it for an offline device.
-                        string connection = status == "Offline" ? "" : device["Connection"];
                         string[] item1 = { device["Name"], device["Version"], device["OS"], status, device["UDID"], connection, device["IPAddress"], device["Model"] };
                         UpdateDeviceRowColor(listView1.Items.Add(new ListViewItem(item1)));
                         if (!DeviceInfo.ContainsKey(device["UDID"]))

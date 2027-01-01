@@ -825,8 +825,6 @@ namespace Appium_Wizard
                 }
                 string output = adbProcess.StandardOutput.ReadToEnd();
                 string error = adbProcess.StandardError.ReadToEnd();
-                int processId = adbProcess.Id;
-                MainScreen.runningProcesses.Add(processId);
                 return output + "\n" + error;
             }
             catch (Exception ex)

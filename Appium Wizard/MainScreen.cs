@@ -15,7 +15,7 @@ namespace Appium_Wizard
         string? udid, DeviceName, OSVersion, OSType, selectedUDID, Model, screenWidth, screenHeight;
         public static MainScreen? main;
         string? selectedDeviceName, selectedOS, selectedDeviceStatus, selectedDeviceVersion, selectedDeviceIP, selectedDeviceModel, selectedDeviceConnection, selectedDeviceCapability;
-        public static List<int> runningProcesses = new List<int>();
+        public static TrackedProcesses runningProcesses = new TrackedProcesses();
         public static List<int> runningProcessesPortNumbers = new List<int>();
         private int labelStartPosition; bool isUpdateAvailable;
         string? latestVersion;
@@ -2307,10 +2307,7 @@ namespace Appium_Wizard
 
                     // Clear server URL loaded tracking
                     serverUrlLoaded.Clear();
-                    foreach (var item in runningProcesses)
-                    {
-                        Common.KillProcessById(item);
-                    }
+                    runningProcesses.KillAll();
                     foreach (var item in runningProcessesPortNumbers)
                     {
                         Common.KillProcessByPortNumber(item);

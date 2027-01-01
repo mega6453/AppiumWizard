@@ -557,7 +557,7 @@ namespace Appium_Wizard
         {
             if (iOSAsyncMethods.PortProcessId != null && iOSAsyncMethods.PortProcessId.ContainsKey(proxyPort))
             {
-                Common.KillProcessById(iOSAsyncMethods.PortProcessId[proxyPort]);
+                MainScreen.runningProcesses.Kill(iOSAsyncMethods.PortProcessId[proxyPort]);
             }
             iOSAsyncMethods.GetInstance().StartiOSProxyServer(udid, proxyPort, 8100, iOS_Proxy.selectediOSProxyMethod);
         }

@@ -801,7 +801,6 @@ namespace Appium_Wizard
                     string error = iOSProcess.StandardError.ReadToEnd();
 
                     iOSProcess.WaitForExit();
-                    MainScreen.runningProcesses.Add(iOSProcess.Id);
                     // Combine the output and error messages
                     return output + error;
                 }

@@ -812,7 +812,9 @@ namespace Appium_Wizard
                                 status = "Offline";
                             }
                         }
-                        string[] item1 = { device["Name"], device["Version"], device["OS"], status, device["UDID"], device["Connection"], device["IPAddress"], device["Model"] };
+                        // The saved connection is the last one seen, so don't show it for an offline device.
+                        string connection = status == "Offline" ? "" : device["Connection"];
+                        string[] item1 = { device["Name"], device["Version"], device["OS"], status, device["UDID"], connection, device["IPAddress"], device["Model"] };
                         UpdateDeviceRowColor(listView1.Items.Add(new ListViewItem(item1)));
                         if (!DeviceInfo.ContainsKey(device["UDID"]))
                         {

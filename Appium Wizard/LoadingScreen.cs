@@ -13,7 +13,6 @@ namespace Appium_Wizard
 
         public LoadingScreen()
         {
-            MainScreen mainForm = new MainScreen();
             InitializeComponent();
             statusLabel.Text = "Initializing...";
             Logger.Debug("Initializing...");
